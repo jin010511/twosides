@@ -1,0 +1,45 @@
+{
+  "legal_steps": {
+    "total": 15,
+    "refused": 0
+  },
+  "illegal_steps": {
+    "total": 24,
+    "refused": 24
+  },
+  "detection_rate": 1.0,
+  "false_alarm_rate": 0.0,
+  "by_model": {
+    "correct_step": {
+      "total": 12,
+      "refused": 0,
+      "illegal": false
+    },
+    "legal_alternative": {
+      "total": 3,
+      "refused": 0,
+      "illegal": false
+    },
+    "one_side_only": {
+      "total": 7,
+      "refused": 7,
+      "illegal": true
+    },
+    "arith_slip": {
+      "total": 12,
+      "refused": 12,
+      "illegal": true
+    },
+    "guess_answer": {
+      "total": 5,
+      "refused": 5,
+      "illegal": true
+    }
+  },
+  "name_channel": {
+    "legal_alternative_steps_tested": 12,
+    "steps_where_the_name_changed": 12,
+    "steps_with_four_options_and_one_correct_name": 12
+  },
+  "note": "Synthetic learners. Measures the checker's logic, not learning gains."
+}
