@@ -70,7 +70,7 @@
       '<label class="side"><span>Right side</span>' +
       '<input id="rhs" name="rhs" value="' + esc(c.right) + '" aria-describedby="formhint" inputmode="text"></label>' +
       "</div>" +
-      '<p class="note" id="formhint">One move at a time. Example: subtract 3 from both sides by taking 3 off each side.</p>' +
+      '<p class="note" id="formhint">One move at a time. For example, take 5 off both sides and write the result.</p>' +
       '<button class="primary" type="submit">' + esc(COPY.checkButton) + "</button>" +
       "</form>" + feedbackHtml() +
       '<div class="tools">' +

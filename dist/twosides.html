@@ -481,11 +481,11 @@ var TwoSides = (function () {
     if (move.op === "add") {
       pool = ["subtract " + what + " from both sides",
               "add " + what + " to the left side only",
-              "multiply both sides by " + (move.term ? "the same term" : what)];
+              "add " + what + " to the right side only"];
     } else if (move.op === "subtract") {
       pool = ["add " + what + " to both sides",
               "subtract " + what + " from the left side only",
-              "divide both sides by " + (move.term ? "the same term" : what)];
+              "subtract " + what + " from the right side only"];
     } else if (move.op === "multiply") {
       pool = ["divide both sides by " + what,
               "multiply the left side only by " + what,
@@ -623,7 +623,7 @@ var TwoSides = (function () {
       '<label class="side"><span>Right side</span>' +
       '<input id="rhs" name="rhs" value="' + esc(c.right) + '" aria-describedby="formhint" inputmode="text"></label>' +
       "</div>" +
-      '<p class="note" id="formhint">One move at a time. Example: subtract 3 from both sides by taking 3 off each side.</p>' +
+      '<p class="note" id="formhint">One move at a time. For example, take 5 off both sides and write the result.</p>' +
       '<button class="primary" type="submit">' + esc(COPY.checkButton) + "</button>" +
       "</form>" + feedbackHtml() +
       '<div class="tools">' +

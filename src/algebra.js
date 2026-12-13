@@ -291,11 +291,11 @@ var TwoSides = (function () {
     if (move.op === "add") {
       pool = ["subtract " + what + " from both sides",
               "add " + what + " to the left side only",
-              "multiply both sides by " + (move.term ? "the same term" : what)];
+              "add " + what + " to the right side only"];
     } else if (move.op === "subtract") {
       pool = ["add " + what + " to both sides",
               "subtract " + what + " from the left side only",
-              "divide both sides by " + (move.term ? "the same term" : what)];
+              "subtract " + what + " from the right side only"];
     } else if (move.op === "multiply") {
       pool = ["divide both sides by " + what,
               "multiply the left side only by " + what,
