@@ -7,9 +7,11 @@ ConstructEd 2026 entry · solo · Understand and Diagnose / Support and Empower.
 Two Sides is a small web app where a learner solves a linear equation **one legal move at a
 time**. They type the next line of the working, the app checks that both sides still have the same
 solution, and then it asks them to *name the move* they just made. A correct final answer written
-without a legal chain does not get through.
+without a legal chain does not get through — and when a step breaks the equality, the app says
+**which mistake** did it, in the terms a teacher would use.
 
-Live: <https://jin010511.github.io/twosides/> · Source: this repository.
+Live: <https://jin010511.github.io/twosides/> · Source: this repository · one 62 KB HTML file,
+no account, no network.
 
 ---
 
@@ -19,109 +21,104 @@ ConstructEd's premise is that grades reward the right answer while understanding
 That shows up sharply in algebra. A learner can copy a worked example, or guess `x = 6` from the
 answer key, and still be unable to say *why* subtracting `x` from both sides is allowed while
 subtracting `x` from one side is not. Most practice tools mark the final line right or wrong; the
-line that actually carries the reasoning is never checked.
+line that carries the reasoning is never checked.
 
-Two Sides puts the check where the reasoning is: on the step, and on the learner's name for it.
+Two Sides puts the check where the reasoning is: on the step, on the learner's name for it, and on
+the moment it goes wrong.
 
 ## What the learner does
 
-1. Pick one of five equations (both sides with `x`, brackets, a minus in front of `x`, `x` divided
-   by a number, and `x` on both sides in small numbers).
+1. Work a problem from the deck (five hand-written starters + generated practice problems with
+   integer answers, in five shapes: x on both sides, brackets, a negative x, x divided by a
+   number, and the case where x cancels out).
 2. Type the next line — left side and right side in two fields.
-3. The app answers one of four things:
-   * **Both sides still equal** — the solution did not change; now choose the name of the move from
-     four options.
-   * **Not a legal step** — with the actual arithmetic: "the left side did not change but the right
-     side changed by −5. A legal step changes both sides by the same amount."
+3. The app answers one of five things:
+   * **Both sides still equal** — the solution did not change; now name the move from four options.
+   * **Not a legal step** — with the mistake named: *"Only the right side changed. The left side is
+     still 3x."*, plus a table of what changed on each side.
+   * **That is two moves at once** — one line may change one term or one factor, not both.
+   * **That is the answer, not a step** — `x = 6` written straight from `3x - 5 = x + 7`.
    * **I cannot read that step** — a parse problem, worded for a learner.
-   * **Same equation** — no move was made.
-4. After the name is confirmed, the step joins the visible chain. When `x` stands alone on one side
-   and a number on the other, the equation is solved and the whole chain is shown as the answer —
-   not just `x = 6`.
+4. After the name is confirmed, the step joins the visible chain. When `x` stands alone, or x
+   cancels out, the chain ends: *solved*, *no solution*, or *every number works*.
+5. The session keeps a tally of what went wrong, and **Make a report for my teacher** copies the
+   chain, the solution and the mistake tally as plain text. Nothing leaves the browser.
 
 ## How the checking works
 
-* **Exact arithmetic.** Expressions are parsed into linear polynomials with rational coefficients
-  (numerator/denominator integers, reduced). No floating point anywhere, so `1/3` stays `1/3` and
-  two lines are compared exactly.
-* **Equivalence by solution.** For a linear equation `ax + b = cx + d` the solution set is fully
-  determined, so two lines are equivalent exactly when they have the same solution set — including
-  the "no solution" and "all x" cases. A learned tolerance or a numeric sample of x values would get
-  both of those wrong.
-* **Naming the move.** The app works out what changed on each side and derives the move: add or
-  subtract a term on both sides, multiply or divide both sides by a number, rewrite one side, or
-  swap sides. It then offers four names — the true one plus three that would break a step ("subtract
-  the same term from the left side only"). The order is fixed, so a class sees the same quiz.
-* **One move at a time.** A line that reaches the same solution by two moves at once (`5 − 2x = 11`
-  → `2x = −6`) is refused as "not one move" rather than silently accepted.
+* **Exact arithmetic.** Expressions parse into linear polynomials with rational coefficients
+  (integer numerator and denominator, reduced). No floating point, so `1/3` stays `1/3` and two
+  lines can be compared exactly.
+* **Equivalence by solution set.** For `ax + b = cx + d` the solution set is fully determined, so
+  two lines are equivalent exactly when their solution sets match — including *no solution* and
+  *every number*, which a numeric sample of x values gets wrong.
+* **One move at a time, enforced.** `detectMove` accepts only a change that is **one term** (the
+  same term added or subtracted on both sides) or **one factor** (both sides multiplied or divided
+  by the same number), plus a rewrite of one side or a swap. A line that changes a term *and* a
+  constant is refused as two moves — a rule the earlier version of this app got wrong, and that
+  `tests/test_twosides.py::test_one_move_rule_refuses_two_moves_in_one_line` now pins down.
+* **The mistake gets a name.** Seven diagnoses, each computed from what changed on each side:
+  only one side changed · the sign went the wrong way · only the x term inside a bracket was
+  multiplied · the x term changed on one side only · both sides changed by different amounts ·
+  the line stopped being the same equation · the answer was written instead of a step.
+  Each comes with a plain-language sentence and, where it applies, the arithmetic (`2 × 3 = 6`).
+* **The name question.** Four options: the true name plus three that would break a step, each with
+  a note saying what it would have done ("that would change only one side, so the two sides would
+  no longer be equal"). The order is fixed, so a class sees the same quiz.
+* **Hints that help a stuck learner.** First press: what to do in this kind of problem. Second
+  press: one legal move from the line on screen, computed with the same rules the checker uses, so
+  the suggestion can never be a step the app would refuse (`tests/test_twosides.py::
+  test_suggested_next_move_is_always_legal`). Two mistakes in a row bring it up on their own.
 
-## What it catches (reproducible)
+## What is measured (see `docs/EVALUATION.md`)
 
-`python3 study/simulate.py` builds steps from the five equations with scripted error models and runs
-each through the real core. Result in `study/results.json`:
+68 hand-labelled steps (45 development, 23 held-out), three checkers, same lines:
 
-| Steps | Count | Refused |
-| --- | --- | --- |
-| Correct chain (must pass) | 12 | 0 |
-| Legal alternatives (swap sides, rewrite, reorder) | 3 | 0 |
-| Did the move to one side only | 7 | 7 |
-| Arithmetic slip (constant off by one) | 12 | 12 |
-| Guessed the final answer | 5 | 5 |
+| Checker | Illegal caught | Legal wrongly refused | Named the mistake |
+|---|---:|---:|---:|
+| final-answer only | 0 / 27 | 0 / 18 | — |
+| equation only (no one-move rule, no name question) | 22 / 27 | 0 / 18 | — |
+| **Two Sides** | **27 / 27** | **0 / 18** | **27 / 27** |
+| **Two Sides, held-out set** | **13 / 13** | **0 / 10** | **13 / 13** |
 
-Detection 24/24, false alarms 0/15. The name channel was exercised on 12 legal-but-different steps
-(all 12 got a different name than the original, so the name question is doing work), and all 12
-steps offered four options with exactly one correct name.
+The equation-only checker is correct and still lets five illegal lines through: they keep the same
+solution, so nothing but the one-move rule and the name question can catch them.
 
-**Read this honestly:** the learners are simulated and the error models are deliberately the ones
-the checker is designed around, so 100% detection says the logic behaves as specified — it is *not*
-a claim about real students. A real cohort will produce errors these five models do not contain
-(misreading `2x` as `2 + x`, dropping a negative sign while copying, and so on). The next study is a
-classroom one; it is not done yet.
+Plus: 35 automated tests (22 core/build, 13 in a real browser at 320–1440 px), and zero network
+requests after the page opens.
 
-## Run it
+## What this is not
+
+Linear equations in one variable only: `x·x`, x in a denominator, two variables and systems are
+refused rather than guessed. The corpus is small and hand-written, the learners in it are
+simulated lines, and **no measured learning gain is claimed** — a classroom pilot is the next step.
+There is no teacher account and no class dashboard: the report is a text the learner can hand over.
+
+## Run it, test it, rebuild it
 
 ```bash
-python3 build.py                # dist/twosides.html and docs/index.html (one file, ~31 KB)
-python3 -m pytest tests -q      # 14 tests
-python3 study/simulate.py       # the error-model table above
+python3 -m http.server 8080 -d dist     # http://localhost:8080
+python3 -m pytest tests -q              # 35 tests (browser tests need Playwright)
+python3 study/evaluate.py               # corpus evaluation
+python3 study/simulate.py               # scripted error models
+python3 build.py                        # rebuild dist/twosides.html from src/
+python3 tools/shoot.py --tag review     # screenshots at 390 and 1440
 ```
 
-The app is one self-contained HTML file: no framework, no network requests, no account. It runs from
-a downloaded file and keeps the current chain in `localStorage`, so a closed tab does not lose the
-working.
+The build is one file and it enforces its own budget: it fails on a placeholder left behind, on any
+external `src`/`href` (the page must work with no network), and above 140 KB.
 
-## Tests (14)
+## Files
 
-* Build: single file, under budget, no external reference, no `fetch`.
-* Parser: `2x`, `3(x+1)`, `x/3`, `5 − 2x` (unicode minus), `-(x−4)`, `1/2x`; and refusals for `x*x`,
-  an unclosed bracket, an unknown letter, an empty side.
-* Solver: unique / no solution / all x.
-* One step: legal moves and their names across all five equations; one-side-only and arithmetic
-  errors get a specific reason; repeating a line is refused; guessing `x = 6` is refused; two moves
-  at once is refused.
-* Full chains: every equation is solved from start to `x` in legal steps, and the last step alone is
-  marked solved.
-* Choices: four options, all distinct, exactly one true.
-* Markup: `aria-live` feedback, labelled inputs, visible focus, reduced motion, no inline `onclick`.
-
-## Limitations
-
-* **Linear equations in one variable only.** `x·x`, `x` in a denominator, two variables and systems
-  are outside the parser on purpose; it says so rather than guessing.
-* **Five starting equations.** The engine is content-driven but the bank is small.
-* **The checker judges steps, not thinking.** A learner can make legal moves without understanding
-  them; the name question is a partial guard, not proof.
-* **No teacher view and no accounts.** The step chain lives in the browser; there is no class
-  dashboard and no sync.
-* **English only**, and no audio.
-* **Evaluation is synthetic** (see above). No claim of measured learning gains is made.
-
-## Credits and AI disclosure
-
-* No third-party libraries, fonts or datasets. The parser, the rational arithmetic and the move
-  detector are hand-written.
-* Built for ConstructEd 2026. The equation design and the error models were chosen with the author;
-  an AI coding assistant (Pickle, running Claude) wrote the code and tests alongside. The study
-  numbers in this README come from `study/simulate.py` in this repository and can be re-run.
-
-MIT licensed.
+```
+src/index.html    page shell (hero, main, footer)
+src/styles.css    the whole visual system, two columns ≥861px, one column below
+src/items.js      the five hand-written starter equations
+src/problems.js   problem generator: five shapes, integer answers built backwards
+src/algebra.js    rational arithmetic, parser, solution sets, move detection, diagnosis
+src/app.js        state, rendering, keyboard, report
+tests/            core + build tests, and browser tests (Playwright)
+study/            labelled corpus, held-out set, evaluation, scripted error models
+docs/             evaluation write-up, review rounds
+screens/          phone and desktop screenshots
+```

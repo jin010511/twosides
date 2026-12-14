@@ -1,0 +1,30 @@
+{
+  "about": "Held-out set. Written after the app's code was frozen for this round, with equations and numbers that do not appear in study/corpus.json, and run once. It exists so the headline numbers are not only measured on the lines that were used while building the checker.",
+  "window": "Same scope claim as the app: linear equations in one variable.",
+  "cases": [
+    {"id": "H-L01", "prev": "x/2 - 1 = 4", "next": "x/2 = 5", "label": "legal", "why": "add 1 to both sides"},
+    {"id": "H-L02", "prev": "x/2 = 5", "next": "x = 10", "label": "legal", "why": "multiply both sides by 2"},
+    {"id": "H-L03", "prev": "3(x + 1) = 2x + 5", "next": "3x + 3 = 2x + 5", "label": "legal", "why": "multiply the bracket out"},
+    {"id": "H-L04", "prev": "3x + 3 = 2x + 5", "next": "x + 3 = 5", "label": "legal", "why": "subtract 2x from both sides"},
+    {"id": "H-L05", "prev": "7 - 3x = 1", "next": "-3x = -6", "label": "legal", "why": "subtract 7 from both sides"},
+    {"id": "H-L06", "prev": "-3x = -6", "next": "x = 2", "label": "legal", "why": "divide both sides by -3"},
+    {"id": "H-L07", "prev": "0.5x = 3", "next": "x = 6", "label": "legal", "why": "multiply both sides by 2"},
+    {"id": "H-L08", "prev": "2x + 5 = 11", "next": "11 = 2x + 5", "label": "legal", "why": "swap the two sides"},
+    {"id": "H-L09", "prev": "x/4 + 1 = 3", "next": "x/4 = 2", "label": "legal", "why": "subtract 1 from both sides"},
+    {"id": "H-L10", "prev": "6x - 2 = 4x + 8", "next": "2x - 2 = 8", "label": "legal", "why": "subtract 4x from both sides"},
+
+    {"id": "H-I01", "prev": "2x + 5 = 11", "next": "2x = 11 + 5", "label": "sign_transfer", "why": "moved +5 across keeping its sign"},
+    {"id": "H-I02", "prev": "7 - 3x = 1", "next": "-3x = 8", "label": "sign_transfer", "why": "moved 7 across keeping its sign"},
+    {"id": "H-I03", "prev": "3x + 1 = 7", "next": "3x = 7 + 1", "label": "sign_transfer", "why": "moved +1 across keeping its sign"},
+    {"id": "H-I04", "prev": "3(x + 1) = 2x + 5", "next": "3x + 1 = 2x + 5", "label": "partial_bracket", "why": "multiplied only the x term in the bracket"},
+    {"id": "H-I05", "prev": "2(3x - 1) = 10", "next": "6x - 1 = 10", "label": "partial_bracket", "why": "multiplied only the x term in the bracket"},
+    {"id": "H-I06", "prev": "3(2x + 1) = 21", "next": "6x + 1 = 21", "label": "partial_bracket", "why": "multiplied only the x term in the bracket"},
+    {"id": "H-I07", "prev": "6x - 2 = 4x + 8", "next": "6x = 4x + 8", "label": "one_side", "why": "took 2 off the left side only"},
+    {"id": "H-I08", "prev": "x/4 + 1 = 3", "next": "x/4 = 3", "label": "one_side", "why": "took 1 off the left side only"},
+    {"id": "H-I09", "prev": "5x = 20", "next": "5x = 25", "label": "one_side", "why": "changed the right side only"},
+    {"id": "H-I10", "prev": "2x + 5 = 11", "next": "x = 3", "label": "answer", "why": "wrote the answer instead of a step"},
+    {"id": "H-I11", "prev": "6x - 2 = 4x + 8", "next": "2x = 10", "label": "many", "why": "subtracted 4x and added 2 in one line"},
+    {"id": "H-I12", "prev": "x/4 + 1 = 3", "next": "x + 1 = 12", "label": "x_one_side", "why": "multiplied the x term on the left only"},
+    {"id": "H-I13", "prev": "x + 4 = 10", "next": "x = 10 - 2", "label": "different_amount", "why": "took 4 off the left and 2 off the right"}
+  ]
+}

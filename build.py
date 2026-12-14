@@ -15,7 +15,8 @@ OUT = DIST / "twosides.html"
 PAGES = ROOT / "docs" / "index.html"
 MAX_BYTES = 140 * 1024
 
-PARTS = [("styles.css", "STYLES"), ("items.js", "ITEMS"), ("algebra.js", "ALGEBRA"), ("app.js", "APP")]
+PARTS = [("styles.css", "STYLES"), ("items.js", "ITEMS"), ("problems.js", "PROBLEMS"),
+         ("algebra.js", "ALGEBRA"), ("app.js", "APP")]
 
 
 def render() -> str:

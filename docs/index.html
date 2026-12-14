@@ -4,40 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Sides — an equation checker that grades the move, not the answer</title>
-<meta name="description" content="A step-by-step equation checker for linear equations: it verifies that each line keeps both sides equal, and asks the learner to name the move before moving on.">
+<meta name="description" content="A step-by-step equation checker for linear equations: it verifies that each line keeps both sides equal, names the mistake when it does not, and asks the learner to name the move before moving on.">
 <meta name="theme-color" content="#f7f6f3">
 <style>:root {
   --paper: #f7f6f3;
   --card: #fffefb;
   --ink: #16161a;
   --ink-2: #55535f;
+  --ink-3: #6a6772;
   --line: #ddd9d2;
   --accent: #5b21b6;
-  --accent-soft: #f1ebff;
+  --accent-2: #7c3aed;
+  --accent-soft: #f3eeff;
   --good: #0b6b3a;
   --good-bg: #eaf6ee;
   --bad: #9d1d2b;
   --bad-bg: #fcebea;
   --focus: #b45309;
-  --radius: 12px;
+  --radius: 14px;
 }
 
 * { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", "Liberation Sans", "Helvetica Neue",
+    Helvetica, Roboto, "Noto Sans", "DejaVu Sans", Arial, sans-serif;
   font-size: 17px;
-  line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
+  line-height: 1.55;
 }
+
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--ink); color: var(--card); padding: 10px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; z-index: 10; }
 
 .top {
   border-bottom: 1px solid var(--line);
   background: var(--card);
-  padding: 12px clamp(14px, 4vw, 28px);
+  padding: 11px clamp(14px, 4vw, 32px);
   display: flex;
   gap: 6px 14px;
   align-items: baseline;
@@ -45,19 +55,42 @@ body {
 }
 .brand { font-weight: 800; letter-spacing: -0.02em; }
 .brand .dot {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
   background: var(--accent); margin-right: 8px; vertical-align: middle;
 }
-.meta { font-size: 0.76em; color: var(--ink-2); }
+.meta { font-size: 0.75em; color: var(--ink-2); }
 
-.wrap { max-width: 700px; margin: 0 auto; padding: 20px clamp(14px, 4vw, 28px) 56px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 26px clamp(14px, 4vw, 32px) 64px; }
 
-h1 { font-size: 1.7em; margin: 0 0 2px; letter-spacing: -0.025em; }
-h2 { font-size: 1.05em; margin: 0 0 8px; }
+h1 { font-size: clamp(1.7em, 3.2vw, 2.1em); margin: 0 0 2px; letter-spacing: -0.03em; }
+h2 { font-size: 1.02em; margin: 0 0 8px; letter-spacing: -0.01em; }
+h3 { font-size: 0.9em; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
 p { margin: 0 0 12px; }
-.lead { color: var(--ink-2); }
-.small { font-size: 0.8em; color: var(--ink-2); margin-bottom: 6px; }
-.note { font-size: 0.86em; color: var(--ink-2); }
+
+.hero { max-width: 46em; margin-bottom: 20px; }
+.hero .lead { color: var(--accent); font-weight: 650; font-size: 1.08em; margin-bottom: 6px; }
+.hero .pitch { color: var(--ink-2); font-size: 0.96em; }
+.strip {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 0;
+  font-size: 0.86em; color: var(--ink-2);
+}
+.strip li {
+  display: flex; align-items: center; gap: 7px;
+  border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px 5px 6px;
+}
+.strip span {
+  display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.9em;
+}
+
+/* ---------- two columns on a wide screen ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.side { position: sticky; top: 18px; display: grid; gap: 14px; }
 
 .card {
   background: var(--card);
@@ -66,43 +99,71 @@ p { margin: 0 0 12px; }
   padding: 18px;
   margin: 0 0 14px;
 }
-.card.muted { background: transparent; border-style: dashed; }
+.work {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.work > .card { margin-bottom: 0; border: 0; padding: 0; }
+.card.chain h2, .card.diag h2 { font-size: 0.95em; }
+
+.workhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+.workhead .pos { margin-left: auto; }
+.band {
+  font-size: 0.74em; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px;
+}
+.pos { font-size: 0.78em; color: var(--ink-3); }
+.progress { font-size: 0.78em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.small { font-size: 0.8em; color: var(--ink-2); margin-bottom: 8px; }
+.note { font-size: 0.86em; color: var(--ink-2); }
+.empty { font-size: 0.86em; color: var(--ink-3); margin: 0; }
 
 .equation {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.6em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: clamp(1.35em, 5vw, 1.75em);
   font-weight: 700;
   letter-spacing: 0.01em;
-  padding: 14px 16px;
+  padding: 16px 18px;
   background: var(--accent-soft);
-  border-radius: 10px;
-  margin: 6px 0 16px;
+  border-radius: 12px;
+  margin: 0 0 18px;
+  display: flex; align-items: center; gap: 14px; justify-content: center;
   overflow-x: auto;
   white-space: nowrap;
 }
-.equation.big { font-size: 2.4em; text-align: center; background: none; padding: 6px 0; }
+.equation .eqsign { color: var(--accent); }
+.equation.accepted { background: var(--good-bg); border: 1px solid var(--good); }
+.equation.big {
+  font-size: clamp(1.9em, 7vw, 2.6em); background: none; padding: 4px 0; justify-content: flex-start;
+}
 
 .row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
-.side { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; }
-.side span { font-size: 0.76em; color: var(--ink-2); letter-spacing: 0.02em; text-transform: uppercase; }
-.equals { font-family: ui-monospace, monospace; font-size: 1.5em; padding-bottom: 8px; }
+.side label, .side { font-size: 1em; }
+.side { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; }
+.side > span { font-size: 0.74em; color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+.equals {
+  font-family: ui-monospace, monospace; font-size: 1.5em; padding-bottom: 8px; color: var(--ink-2);
+}
 
 input {
   font: inherit;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.15em;
-  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 1.12em;
+  padding: 11px 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fff;
   color: var(--ink);
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
 }
 
 button {
   font: inherit;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
@@ -111,89 +172,315 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--ink-2); }
-button:focus-visible, input:focus-visible, a:focus-visible {
+button:focus-visible, input:focus-visible, a:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--focus); outline-offset: 2px;
 }
 button.primary {
   background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700;
-  margin-top: 12px;
 }
-button.primary:hover { filter: brightness(1.1); }
+button.primary:hover { filter: brightness(1.12); }
+button.link, .link {
+  background: none; border: 0; padding: 2px 0; min-height: 0;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+  font-size: 0.86em;
+}
 button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
-.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
 
-.feedback { margin-top: 12px; border-radius: 9px; padding: 0; }
-.feedback.good { background: var(--good-bg); border: 1px solid var(--good); color: var(--good); padding: 12px 14px; }
-.feedback.bad { background: var(--bad-bg); border: 1px solid var(--bad); color: var(--bad); padding: 12px 14px; }
-.feedback b { display: block; margin-bottom: 2px; }
+.feedback { margin-top: 14px; border-radius: 10px; padding: 13px 15px; }
+.feedback.good { background: var(--good-bg); border: 1px solid var(--good); color: #0a5a31; }
+.feedback.bad { background: var(--bad-bg); border: 1px solid var(--bad); color: #7f1723; }
+.feedback b { display: block; margin-bottom: 4px; font-size: 1.02em; }
+.feedback .advice { margin: 8px 0 0; font-size: 0.88em; color: var(--ink-2); }
+
+.diff { width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 0.86em; }
+.diff caption { text-align: left; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); padding-bottom: 4px; }
+.diff th { text-align: left; font-weight: 600; color: var(--ink-2); padding: 3px 10px 3px 0; width: 34%; }
+.diff td { font-family: ui-monospace, monospace; padding: 3px 0; }
 
 .options { display: grid; gap: 9px; margin: 12px 0 0; }
-.option { display: flex; gap: 10px; align-items: center; text-align: left; font-size: 0.98em; }
+.option { display: flex; gap: 11px; align-items: center; text-align: left; font-size: 0.97em; padding: 12px 14px; }
 .option .key {
   flex: none; width: 1.8em; height: 1.8em; display: grid; place-items: center;
-  border: 1px solid var(--line); border-radius: 6px; font-size: 0.78em; font-weight: 700; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 7px; font-size: 0.76em; font-weight: 700; color: var(--ink-2);
 }
 .option .label { font-weight: 600; }
+.keys { margin-top: 8px; }
 
-.log { margin: 0; padding-left: 1.1em; }
-.log li { margin-bottom: 8px; }
-.log .eq { font-family: ui-monospace, monospace; font-weight: 700; display: block; }
-.log .why { font-size: 0.84em; color: var(--ink-2); }
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 1.6em 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+.log .num { color: var(--ink-3); font-size: 0.8em; font-variant-numeric: tabular-nums; padding-top: 3px; }
+.log .eq { grid-column: 2; font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.98em; }
+.log .why { grid-column: 2; font-size: 0.82em; color: var(--ink-2); }
+.log .pending .eq, .log .pending .why, .log .pending .num { opacity: 0.55; font-style: italic; }
+
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 4px; }
+.tally div { background: var(--paper); border-radius: 10px; padding: 8px 10px; }
+.tally dt { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+.tally dd { margin: 0; font-size: 1.3em; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mistakes { margin: 0; padding-left: 1.1em; font-size: 0.86em; color: var(--ink-2); }
+.mistakes b { color: var(--bad); }
+
+.report {
+  width: 100%; font-family: ui-monospace, monospace; font-size: 0.82em; line-height: 1.45;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; resize: vertical;
+}
 
 .picker { display: flex; flex-wrap: wrap; gap: 8px; }
-.picker button { font-family: ui-monospace, monospace; font-size: 0.86em; }
+.picker button { font-family: ui-monospace, monospace; font-size: 0.84em; padding: 7px 11px; }
 .picker button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .solved { border-color: var(--good); }
-.hinttext { background: var(--accent-soft); padding: 10px 12px; border-radius: 8px; }
+.hinttext, .hintbox { background: var(--accent-soft); padding: 11px 13px; border-radius: 9px; margin-top: 12px; }
+.hintbox p:last-child { margin-bottom: 0; }
+.hintbox .nextmove { color: var(--ink); }
+.hintbox .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+.done-wrap { max-width: 640px; }
+.foot { margin-top: 26px; font-size: 0.8em; color: var(--ink-3); max-width: 60em; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+@media (max-width: 700px) {
+  .top { padding: 9px 14px; }
+  .top .meta { font-size: 0.68em; }
+  h1 { font-size: 1.5em; }
+  .hero { margin-bottom: 12px; }
+  .hero .lead { font-size: 1em; margin-bottom: 0; }
+  .hero .pitch, .hero .strip { display: none; }
+  .wrap { padding-top: 14px; }
+}
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .side { position: static; }
+  .row { gap: 6px; }
+  .side { flex: 1 1 100%; }
+  .equals { display: none; }
+  .equation { font-size: 1.35em; padding: 14px; gap: 10px; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 @media print {
-  .top, .tools, .picker, button, .feedback { display: none !important; }
-  .card { break-inside: avoid; }
+  .top, .tools, .picker, button, .feedback, .hero .strip, .skip { display: none !important; }
+  body { background: #fff; }
+  .card { break-inside: avoid; border-color: #bbb; }
+  .grid { display: block; }
+}
+
+@media (max-width: 360px) {
+  .wrap { padding-left: 12px; padding-right: 12px; }
+  .equation { font-size: 1.15em; padding: 12px 10px; gap: 6px; }
+  .picker button { font-size: 0.78em; }
+  .tally { grid-template-columns: 1fr; }
+  button { padding: 8px 11px; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the working area</a>
 <header class="top">
   <span class="brand"><span class="dot" aria-hidden="true"></span>Two Sides</span>
-  <span class="meta">Built for ConstructEd 2026 · no account · works offline</span>
+  <span class="meta">Built for ConstructEd 2026 · no account · one file · works offline</span>
 </header>
 <div class="wrap">
+  <section class="hero">
+    <h1>Two Sides</h1>
+    <p class="lead">An equation checker that grades the move, not the answer.</p>
+    <p class="pitch">A right answer can be guessed or copied. The line in between cannot:
+      write each step, and name the move that makes it legal. When a step breaks the
+      equality, the app says which mistake did it.</p>
+    <ol class="strip">
+      <li><span>1</span>Write the next line</li>
+      <li><span>2</span>Name the move</li>
+      <li><span>3</span>The chain is your answer</li>
+    </ol>
+  </section>
+  <noscript><p class="note">Two Sides checks steps in the browser, so it needs JavaScript. Nothing is sent anywhere either way.</p></noscript>
   <main id="main" tabindex="-1"></main>
+  <footer class="foot">
+    <p>Linear equations in one variable, exact fractions, no network. Every number the app shows is
+      computed from what you typed — nothing is sent anywhere.</p>
+  </footer>
 </div>
-<script>/* Two Sides — the five starting equations. Each one needs a different first move. */
+<script>/* Two Sides — the five starter equations, one per first move, plus the class
+ * a problem belongs to. Practice problems are generated in problems.js. */
 var ITEMS = [
-  { id: "e1", eq: "3x - 5 = x + 7", title: "x on both sides", hint: "Take 5 off both sides first." },
-  { id: "e2", eq: "2(x + 3) = 14", title: "Brackets in the way", hint: "Rewrite the left side first: 2(x + 3) is 2x + 6. That is a rewrite, not a move of the whole equation." },
-  { id: "e3", eq: "5 - 2x = 11", title: "x with a minus", hint: "Subtract 5 from both sides." },
-  { id: "e4", eq: "x/3 + 4 = 9", title: "x divided by 3", hint: "Subtract 4 from both sides." },
-  { id: "e5", eq: "4x + 3 = 3x + 8", title: "x on both sides, again", hint: "Subtract 3x from both sides." }
+  { id: "e1", eq: "3x - 5 = x + 7", band: "A", title: "x on both sides", hint: "Take 5 off both sides first — the same single term on each side." },
+  { id: "e2", eq: "2(x + 3) = 14", band: "B", title: "Brackets in the way", hint: "Rewrite the left side first: 2(x + 3) is 2x + 6. A rewrite keeps one side's value the same." },
+  { id: "e3", eq: "5 - 2x = 11", band: "C", title: "x with a minus", hint: "Subtract 5 from both sides. The -2x stays -2x." },
+  { id: "e4", eq: "x/3 + 4 = 9", band: "D", title: "x divided by 3", hint: "Subtract 4 from both sides, then multiply both sides by 3." },
+  { id: "e5", eq: "4x + 3 = 3x + 8", band: "A", title: "x on both sides, again", hint: "Subtract 3x from both sides — one x term, both sides." }
 ];
 
 var COPY = {
   title: "Two Sides",
   tagline: "A checker that grades the move, not the answer.",
-  lead: "Solving an equation is a chain of moves that keep both sides equal. Type the next equation, then name the move you made. A right answer with an illegal step does not get through.",
   checkButton: "Check this step",
   moveQuestion: "What did you just do?",
   solvedLead: "x stands alone on one side. Every step in the chain was legal.",
-  nextButton: "Next equation",
-  resetButton: "Start this equation again"
+  nextButton: "Next problem",
+  resetButton: "Start again"
 };
+</script>
+<script>/* Two Sides — the problem deck.
+ *
+ * The five starter equations are hand-written, one per first move. The practice
+ * problems are generated: each one is built backwards from an integer solution,
+ * so it is guaranteed to have a clean answer, and the app still checks every
+ * step with the same core (raw detection is not trusted).
+ */
+var PROBLEMS = (function () {
+  "use strict";
+
+  var BANDS = [
+    { id: "A", name: "x on both sides", short: "both sides", hint: "Get rid of the x term on one side first: take the same x term off both sides." },
+    { id: "B", name: "brackets", short: "brackets", hint: "Multiply the bracket out first — that is a rewrite, not a move of the whole equation." },
+    { id: "C", name: "x with a minus", short: "negative x", hint: "Take the number off both sides first, then divide both sides by the number in front of x." },
+    { id: "D", name: "x divided by a number", short: "division", hint: "Take the number off both sides first, then multiply both sides by the number under x." },
+    { id: "E", name: "x cancels out", short: "cancels out", hint: "Carry on with legal moves. When x disappears from both sides, read what is left: a true statement or a false one." }
+  ];
+
+  function bandName(id) {
+    for (var i = 0; i < BANDS.length; i++) if (BANDS[i].id === id) return BANDS[i].name;
+    return "";
+  }
+  function bandShort(id) {
+    for (var i = 0; i < BANDS.length; i++) if (BANDS[i].id === id) return BANDS[i].short || BANDS[i].name;
+    return "";
+  }
+  function bandHint(id) {
+    for (var i = 0; i < BANDS.length; i++) if (BANDS[i].id === id) return BANDS[i].hint;
+    return "";
+  }
+
+  /* deterministic random so a session can be reproduced from its seed */
+  function rand(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(r, arr) { return arr[Math.floor(r() * arr.length) % arr.length]; }
+  function nz(r, lo, hi) { var v = lo + Math.floor(r() * (hi - lo)); return v === 0 ? 1 : v; }
+
+  function xterm(a) {
+    if (a === 1) return "x";
+    if (a === -1) return "-x";
+    return a + "x";
+  }
+  function side(a, b) {
+    var out = a ? xterm(a) : "";
+    if (b) {
+      if (!out) return String(b);
+      out += b > 0 ? " + " + b : " - " + Math.abs(b);
+    }
+    return out || "0";
+  }
+  function equation(a, b, c, d) { return side(a, b) + " = " + side(c, d); }
+
+  /* A — x on both sides, built from the answer */
+  function bandA(r) {
+    var x0 = pick(r, [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+    var a = nz(r, 2, 7);
+    var c = nz(r, -4, 6);
+    if (c === a) c = a - 1 === 0 ? a + 2 : a - 1;
+    var b = nz(r, -9, 10);
+    var d = b + (a - c) * x0;
+    if (Math.abs(d) > 30 || d === b) return bandA(r);
+    return { eq: equation(a, b, c, d), band: "A" };
+  }
+
+  /* B — brackets: k(x + m) = n */
+  function bandB(r) {
+    var x0 = pick(r, [-4, -3, -2, 2, 3, 4, 5]);
+    var k = nz(r, 2, 6);
+    var m = nz(r, -6, 7);
+    var n = k * (x0 + m);
+    if (Math.abs(n) > 60) return bandB(r);
+    var left = k + "(x " + (m > 0 ? "+ " + m : "- " + Math.abs(m)) + ")";
+    return r() < 0.5
+      ? { eq: left + " = " + n, band: "B" }
+      : { eq: n + " = " + left, band: "B" };
+  }
+
+  /* C — x with a minus: p - qx = r */
+  function bandC(r) {
+    var x0 = pick(r, [-4, -3, -2, -1, 2, 3, 4]);
+    var q = nz(r, 2, 6);
+    var p = nz(r, 1, 12);
+    var rr = p - q * x0;
+    if (rr === 0 || Math.abs(rr) > 40) return bandC(r);
+    return { eq: side(-q, p) + " = " + rr, band: "C" };
+  }
+
+  /* D — x divided by a number: x/q + m = n */
+  function bandD(r) {
+    var q = nz(r, 2, 7);
+    var m = nz(r, 1, 9);
+    var n = m + pick(r, [-3, -2, -1, 1, 2, 3, 4]);
+    var x0 = q * (n - m);
+    if (Math.abs(x0) > 60) return bandD(r);
+    return { eq: "x/" + q + " " + (m > 0 ? "+ " + m : "- " + Math.abs(m)) + " = " + n, band: "D", x0: x0 };
+  }
+
+  /* E — x cancels out: no solution, or every number */
+  var SPECIAL = [
+    { eq: "2x + 3 = 2x + 7", band: "E", title: "x disappears", kind: "none" },
+    { eq: "3(x + 2) = 3x + 6", band: "E", title: "x disappears", kind: "all" },
+    { eq: "5x - 4 = 5x + 6", band: "E", title: "x disappears", kind: "none" },
+    { eq: "4(x - 1) = 4x - 4", band: "E", title: "x disappears", kind: "all" }
+  ];
+
+  function make(bandId, seed) {
+    var r = rand(seed);
+    var p;
+    if (bandId === "A") p = bandA(r);
+    else if (bandId === "B") p = bandB(r);
+    else if (bandId === "C") p = bandC(r);
+    else if (bandId === "D") p = bandD(r);
+    else {
+      var s = SPECIAL[Math.floor(r() * SPECIAL.length) % SPECIAL.length];
+      return { eq: s.eq, band: "E", title: s.title, hint: bandHint("E"), special: s.kind };
+    }
+    p.title = bandName(p.band);
+    p.hint = bandHint(p.band);
+    return p;
+  }
+
+  /* One problem per band, then repeats, so a practice run covers every shape. */
+  function set(seed, n) {
+    var order = ["A", "B", "C", "D", "E", "A", "B", "C", "D", "A", "B", "C"];
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var bandId = order[i % order.length];
+      out.push(make(bandId, (seed + i * 7919) >>> 0));
+    }
+    return out;
+  }
+
+  return { BANDS: BANDS, make: make, set: set, bandName: bandName, bandShort: bandShort, bandHint: bandHint, equation: equation, side: side, rand: rand };
+})();
 </script>
 <script>/* Two Sides — algebra core.
  *
  * A step is legal when it keeps both sides equal. This module parses linear
  * expressions exactly (rational coefficients, no floating point), decides
- * whether two equations have the same solution, and names the move a learner
- * actually made — which is the part a final answer cannot show.
+ * whether two equations have the same solution, names the move a learner
+ * actually made, and — when a step breaks the equality — names the mistake
+ * that produces it.
+ *
+ * Design rule: one move at a time means ONE term or ONE factor. A line that
+ * changes both a term and a constant in one go is two moves, and is refused.
  */
 var TwoSides = (function () {
   "use strict";
@@ -213,6 +500,7 @@ var TwoSides = (function () {
   function fdiv(a, b) { if (b.n === 0) throw new Error("division by zero"); return F(a.n * b.d, a.d * b.n); }
   function fisZero(a) { return a.n === 0; }
   function feq(a, b) { return a.n === b.n && a.d === b.d; }
+  function fneg(a) { return F(-a.n, a.d); }
   function fstr(a) {
     if (a.d === 1) return String(a.n);
     return a.n + "/" + a.d;
@@ -226,8 +514,14 @@ var TwoSides = (function () {
   function padd(p, q) { return P(fadd(p.a, q.a), fadd(p.b, q.b)); }
   function psub(p, q) { return P(fsub(p.a, q.a), fsub(p.b, q.b)); }
   function pscale(p, k) { return P(fmul(p.a, k), fmul(p.b, k)); }
+  function pneg(p) { return P(fneg(p.a), fneg(p.b)); }
   function pisConst(p) { return fisZero(p.a); }
+  function pisZero(p) { return fisZero(p.a) && fisZero(p.b); }
   function peq(p, q) { return feq(p.a, q.a) && feq(p.b, q.b); }
+  /* one term: either an x term or a constant, never both */
+  function pisSingleTerm(p) {
+    return (fisZero(p.a) && !fisZero(p.b)) || (!fisZero(p.a) && fisZero(p.b));
+  }
   function pstr(p) {
     var parts = [];
     if (!fisZero(p.a)) {
@@ -304,7 +598,6 @@ var TwoSides = (function () {
       return { p: pconst(frac), pos: pos + 1 };
     }
     if (t.t === "x") {
-      /* implicit coefficient: 2x already parsed as num then x -> handled below */
       return { p: pvar(), pos: pos + 1 };
     }
     if (t.t === "(") {
@@ -315,7 +608,7 @@ var TwoSides = (function () {
     throw new Error("I did not expect “" + t.t + "” there.");
   }
 
-  /* implicit multiplication: 2x, 3(x+1), x(x+1) rejected as non-linear */
+  /* implicit multiplication: 2x, 3(x+1); x*x is refused as non-linear */
   function pmul(p, q) {
     if (pisConst(p)) return pscale(q, p.b);
     if (pisConst(q)) return pscale(p, q.b);
@@ -332,7 +625,6 @@ var TwoSides = (function () {
     return F(Number(parts[0] + (parts[1] || "")), dens);
   }
 
-  /* Insert the implicit multiplication sign: 2x -> 2*x, 3(x+1) -> 3*(x+1), x2 -> error later */
   function tokenize(text) {
     var raw = lex(text), out = [];
     for (var i = 0; i < raw.length; i++) {
@@ -354,7 +646,6 @@ var TwoSides = (function () {
   }
 
   /* ---------- equations ---------- */
-  /* "3x - 5 = x + 7" -> {left, right} with polynomials */
   function parseEquation(text) {
     var s = String(text || "");
     var eq = s.split("=");
@@ -362,7 +653,6 @@ var TwoSides = (function () {
     return { left: parse(eq[0]), right: parse(eq[1]) };
   }
 
-  /* solution of a*x + b = c*x + d */
   function solve(eq) {
     var a = fsub(eq.left.a, eq.right.a);
     var b = fsub(eq.right.b, eq.left.b);
@@ -377,38 +667,46 @@ var TwoSides = (function () {
     return true;
   }
 
-  /* Solved means x stands alone on one side and a plain number on the other. */
   function isBareX(p) { return feq(p.a, ONE) && fisZero(p.b); }
   function isSolved(eq) {
     return (isBareX(eq.left) && pisConst(eq.right)) || (isBareX(eq.right) && pisConst(eq.left));
   }
-
   function solutionValue(eq) {
     var s = solve(eq);
     return s.kind === "unique" ? s.x : null;
   }
-
   function eqString(eq) { return pstr(eq.left) + " = " + pstr(eq.right); }
 
+  /* Where the chain ends: a solved line, a false statement, or an identity. */
+  function terminalOf(eq) {
+    if (isSolved(eq)) return { kind: "solved", x: solutionValue(eq) };
+    if (pisConst(eq.left) && pisConst(eq.right)) {
+      return feq(eq.left.b, eq.right.b) ? { kind: "all" } : { kind: "none" };
+    }
+    return null;
+  }
+
   /* ---------- what move did the learner make? ---------- */
-  /* Returns a move object, or null when the change is not one legal move. */
   function detectMove(prev, next) {
     var L = prev.left, R = prev.right, L2 = next.left, R2 = next.right;
 
-    if (peq(L2, R) && peq(R2, L)) return { op: "swap", k: null };
-
+    /* a rewrite is checked first: with both sides already equal, 3x + 6 = 3x + 6
+       would also look like a swap, and rewriting is what happened. */
     if (peq(L2, L) && peq(R2, R)) return { op: "rewrite", k: null };
 
-    /* the same term added to (or taken from) both sides: 3x = x + 12 -> 2x = 12 */
+    if (peq(L2, R) && peq(R2, L)) return { op: "swap", k: null };
+
+    /* the same single term added to (or taken from) both sides:
+       3x = x + 12 -> 2x = 12 is ONE term (x); 3x - 5 = x + 7 -> 2x = 12 is two. */
     var dL = psub(L2, L), dR = psub(R2, R);
-    if (peq(dL, dR) && !(fisZero(dL.a) && fisZero(dL.b))) {
+    if (peq(dL, dR) && pisSingleTerm(dL)) {
       var neg = leadingNegative(dL);
-      return { op: neg ? "subtract" : "add", k: neg ? pscale(dL, F(-1)) : dL, term: true };
+      return { op: neg ? "subtract" : "add", k: neg ? pneg(dL) : dL, term: true };
     }
 
     /* scaling: prefer the direction whose multiplier is a whole number */
-    var kMul = ratio(L, L2);   /* L2 = kMul * L  */
-    var kDiv = ratio(L2, L);   /* L  = kDiv * L2 */
+    var kMul = ratio(L, L2);
+    var kDiv = ratio(L2, L);
     var mulOk = kMul && !feq(kMul, ONE) && peq(R2, pscale(R, kMul));
     var divOk = kDiv && !feq(kDiv, ONE) && peq(R, pscale(R2, kDiv));
     if (mulOk && divOk) {
@@ -426,7 +724,6 @@ var TwoSides = (function () {
     return p.b.n < 0;
   }
 
-  /* p2 = k * p1 for a single k, or null */
   function ratio(p1, p2) {
     var k = null;
     if (!fisZero(p1.a)) k = fdiv(p2.a, p1.a);
@@ -435,28 +732,6 @@ var TwoSides = (function () {
     if (feq(k, ZERO)) return null;
     if (!peq(p2, pscale(p1, k))) return null;
     return k;
-  }
-
-  /* A precise reason when the step is not equivalent: what actually happened. */
-  function explainBroken(prev, next) {
-    var dL = psub(next.left, prev.left), dR = psub(next.right, prev.right);
-    if (pisConst(dL) && pisConst(dR) && !feq(dL.b, dR.b)) {
-      var l = fisZero(dL.b) ? "did not change" : "changed by " + signed(dL.b);
-      var r = fisZero(dR.b) ? "did not change" : "changed by " + signed(dR.b);
-      return "The left side " + l + " but the right side " + r +
-        ". A legal step changes both sides by the same amount.";
-    }
-    if (!pisConst(dL) && pisConst(dR)) {
-      return "The left side gained or lost an x term while the right side did not. That changes the solution.";
-    }
-    if (pisConst(dL) && !pisConst(dR)) {
-      return "The right side gained or lost an x term while the left side did not. That changes the solution.";
-    }
-    return "These two equations do not have the same solution, so this is not a legal step.";
-  }
-
-  function signed(f) {
-    return (f.n >= 0 ? "+" : "-") + fstr(F(Math.abs(f.n), f.d));
   }
 
   function moveLabel(move) {
@@ -473,44 +748,224 @@ var TwoSides = (function () {
     }
   }
 
-  /* Four choices: the move made, plus three that would break a step. */
+  /* ---------- diagnosis of a broken step ---------- */
+  /* What changed on each side, as a reader can check it. */
+  function changeLine(d) {
+    if (pisZero(d)) return "did not change";
+    if (pisConst(d)) return "changed by " + signed(d.b);
+    return "changed by " + pstr(d);
+  }
+
+  function diffOf(prev, next) {
+    var dL = psub(next.left, prev.left), dR = psub(next.right, prev.right);
+    return {
+      left: { line: changeLine(dL), a: fstr(dL.a), b: fstr(dL.b) },
+      right: { line: changeLine(dR), a: fstr(dR.a), b: fstr(dR.b) }
+    };
+  }
+
+  /* Multiplied only the x term inside a bracket: 2(x + 3) -> 2x + 3. */
+  function bracketPartial(sideText, sidePoly) {
+    var s = String(sideText || "").replace(/[\s−–—]/g, function (m) { return m === " " ? "" : "-"; });
+    var m = /^(-?)(\d+(?:\.\d+)?)?\*?\(([^()]+)\)$/.exec(s);
+    if (!m) return null;
+    var k = m[2] ? decimalToFrac(m[2]) : ONE;
+    if (m[1] === "-") k = fneg(k);
+    var inner;
+    try { inner = parse(m[3]); } catch (e) { return null; }
+    if (fisZero(inner.a)) return null;
+    var partial = P(fmul(inner.a, k), inner.b);
+    return peq(sidePoly, partial) ? { k: k, inner: inner } : null;
+  }
+
+  function diagnose(prev, next, texts) {
+    texts = texts || {};
+    var dL = psub(next.left, prev.left), dR = psub(next.right, prev.right);
+    var lx = !fisZero(dL.a), rx = !fisZero(dR.a);
+    var lc = !fisZero(dL.b), rc = !fisZero(dR.b);
+    var diff = diffOf(prev, next);
+
+    /* 1. the bracket was only partly multiplied out */
+    var bl = bracketPartial(texts.prevLeft, next.left);
+    if (bl) {
+      return {
+        id: "partial_bracket", diff: diff,
+        title: "Only the x term was multiplied",
+        detail: "The " + fstr(bl.k) + " multiplies everything inside the bracket, not just the x. " +
+          "It is " + fstr(bl.k) + " × " + fstr(bl.inner.a) + "x = " + fstr(fmul(bl.inner.a, bl.k)) + "x and " +
+          fstr(bl.k) + " × " + fstr(bl.inner.b) + " = " + fstr(fmul(bl.inner.b, bl.k)) + "."
+      };
+    }
+    var br = bracketPartial(texts.prevRight, next.right);
+    if (br) {
+      return {
+        id: "partial_bracket", diff: diff,
+        title: "Only the x term was multiplied",
+        detail: "The " + fstr(br.k) + " multiplies everything inside the bracket, not just the x."
+      };
+    }
+
+    /* 2. one side did not change at all */
+    if (!lx && !lc && (rx || rc)) {
+      return {
+        id: "one_side", diff: diff,
+        title: "Only the right side changed",
+        detail: "The left side is still " + pstr(prev.left) + ". Whatever you do to one side has to happen to the other side too, or the two sides are no longer equal."
+      };
+    }
+    if (!rx && !rc && (lx || lc)) {
+      return {
+        id: "one_side", diff: diff,
+        title: "Only the left side changed",
+        detail: "The right side is still " + pstr(prev.right) + ". Whatever you do to one side has to happen to the other side too, or the two sides are no longer equal."
+      };
+    }
+
+    /* 3. both sides changed, but in opposite directions (the sign mistake) */
+    if (peq(dL, pneg(dR))) {
+      return {
+        id: "sign_transfer", diff: diff,
+        title: "The two sides went in opposite directions",
+        detail: "The left side " + changeLine(dL) + " and the right side " + changeLine(dR) +
+          ". That is the sign mistake: a term that moves to the other side is added with its opposite sign to both sides, so both sides change in the same direction, not opposite ones."
+      };
+    }
+
+    /* 4. the x term moved on one side only */
+    if (lx !== rx) {
+      return {
+        id: "x_one_side", diff: diff,
+        title: "The x terms changed on one side only",
+        detail: "Left side " + changeLine(dL) + ", right side " + changeLine(dR) +
+          ". An x term can only change if the same change happens to the x on both sides."
+      };
+    }
+
+    /* 5. both sides changed, same kind, different amounts */
+    if (lc && rc) {
+      return {
+        id: "different_amount", diff: diff,
+        title: "Both sides changed, but not by the same amount",
+        detail: "The left side " + changeLine(dL) + ", the right side " + changeLine(dR) + ". A legal step changes both sides by the same amount."
+      };
+    }
+
+    return {
+      id: "different", diff: diff,
+      title: "These two equations are not the same equation",
+      detail: "The two lines have different solutions, so one of them is not the equation you started with. " +
+        "Check what changed on each side — left " + changeLine(dL) + ", right " + changeLine(dR) + "."
+    };
+  }
+
+  function signed(f) {
+    return (f.n >= 0 ? "+" : "-") + fstr(F(Math.abs(f.n), f.d));
+  }
+
+  /* ---------- the four names, with what each wrong one would do ---------- */
   function moveChoices(move) {
     var right = moveLabel(move);
     var what = move.term ? pstr(move.k) : (move.k ? fstr(move.k) : "");
-    var pool;
+    var items;
     if (move.op === "add") {
-      pool = ["subtract " + what + " from both sides",
-              "add " + what + " to the left side only",
-              "add " + what + " to the right side only"];
+      items = [
+        { label: right, note: "Yes: the same term was added to both sides." },
+        { label: "subtract " + what + " from both sides", note: "That is a legal move, but it is not the one you wrote: your sides grew, they did not shrink." },
+        { label: "add " + what + " to the left side only", note: "That would change only one side, so the two sides would no longer be equal." },
+        { label: "add " + what + " to the right side only", note: "That would change only one side, so the two sides would no longer be equal." }
+      ];
     } else if (move.op === "subtract") {
-      pool = ["add " + what + " to both sides",
-              "subtract " + what + " from the left side only",
-              "subtract " + what + " from the right side only"];
+      items = [
+        { label: right, note: "Yes: the same term was taken off both sides." },
+        { label: "add " + what + " to both sides", note: "That is a legal move, but it is not the one you wrote: your sides shrank." },
+        { label: "subtract " + what + " from the left side only", note: "That would change only one side, so the two sides would no longer be equal." },
+        { label: "subtract " + what + " from the right side only", note: "That would change only one side, so the two sides would no longer be equal." }
+      ];
     } else if (move.op === "multiply") {
-      pool = ["divide both sides by " + what,
-              "multiply the left side only by " + what,
-              "add " + what + " to both sides"];
+      items = [
+        { label: right, note: "Yes: both sides were multiplied by the same number." },
+        { label: "divide both sides by " + what, note: "That is the inverse move. It is not what you wrote: your sides got bigger." },
+        { label: "multiply the left side only by " + what, note: "That would change only one side, so the two sides would no longer be equal." },
+        { label: "add " + what + " to both sides", note: "That is a different move: adding leaves the size of each side changed by a fixed amount, not multiplied." }
+      ];
     } else if (move.op === "divide") {
-      pool = ["multiply both sides by " + what,
-              "divide the left side only by " + what,
-              "subtract " + what + " from both sides"];
+      items = [
+        { label: right, note: "Yes: both sides were divided by the same number." },
+        { label: "multiply both sides by " + what, note: "That is the inverse move, and it is not what you wrote: your sides got smaller." },
+        { label: "divide the left side only by " + what, note: "That would change only one side, so the two sides would no longer be equal." },
+        { label: "subtract " + what + " from both sides", note: "That is a different move: it changes each side by a fixed amount, not by a factor." }
+      ];
     } else if (move.op === "rewrite") {
-      pool = ["change both sides in the same way",
-              "add a number to both sides",
-              "swap the two sides"];
+      items = [
+        { label: right, note: "Yes: the side was rewritten without changing its value, so both sides still match." },
+        { label: "change both sides in the same way", note: "Both sides did not change — only the writing of one side did." },
+        { label: "add a number to both sides", note: "That would move both sides, not just rewrite one of them." },
+        { label: "swap the two sides", note: "The sides are in the same order as before." }
+      ];
     } else {
-      pool = ["rewrite one side without changing its value",
-              "subtract a number from both sides",
-              "multiply both sides by 2"];
+      items = [
+        { label: right, note: "Yes: the two sides changed places, and the equation still says the same thing." },
+        { label: "rewrite one side without changing its value", note: "Nothing was rewritten — the whole sides traded places." },
+        { label: "subtract a number from both sides", note: "Both sides kept their value, so nothing was subtracted." },
+        { label: "multiply both sides by 2", note: "Both sides kept their value, so nothing was multiplied." }
+      ];
     }
-    var choices = [right].concat(pool);
     var order = [2, 0, 3, 1];
-    return order.map(function (i) { return choices[i]; });
+    return order.map(function (i) { return items[i]; });
+  }
+
+  /* ---------- what a stuck learner could do next ---------- */
+  /* One legal move from here, named and written out — the same rules the
+     checker uses, so the suggestion can never be a step the app would refuse. */
+  function suggestMove(eqText) {
+    var eq;
+    try { eq = parseEquation(eqText); } catch (e) { return null; }
+    if (terminalOf(eq)) return null;
+    var L = eq.left, R = eq.right;
+
+    /* a bracket that is still written as a bracket: multiplying it out is the move */
+    if (String(eqText).indexOf("(") >= 0) {
+      var expanded = pstr(L) + " = " + pstr(R);
+      if (String(eqText).replace(/[\s]/g, "") !== expanded.replace(/[\s]/g, "")) {
+        return { op: "rewrite", label: "rewrite one side without changing its value", text: expanded };
+      }
+    }
+    if (!fisZero(R.a)) {
+      var term = P(R.a, ZERO);
+      var neg = leadingNegative(term);
+      var L2 = psub(L, term), R2 = psub(R, term);
+      var termText = pstr(neg ? pneg(term) : term);
+      return {
+        op: neg ? "add" : "subtract",
+        label: neg ? "add " + termText + " to both sides" : "subtract " + termText + " from both sides",
+        text: pstr(L2) + " = " + pstr(R2)
+      };
+    }
+    if (!fisZero(L.b)) {
+      var c = P(ZERO, L.b);
+      var negC = leadingNegative(c);
+      var L3 = psub(L, c), R3 = psub(R, c);
+      return {
+        op: negC ? "add" : "subtract",
+        label: (negC ? "add " : "subtract ") + pstr(negC ? pneg(c) : c) + (negC ? " to both sides" : " from both sides"),
+        text: pstr(L3) + " = " + pstr(R3)
+      };
+    }
+    if (!feq(L.a, ONE)) {
+      var k = L.a;
+      return {
+        op: "divide",
+        label: "divide both sides by " + fstr(k),
+        text: "x = " + fstr(fdiv(R.b, k))
+      };
+    }
+    return null;
   }
 
   /* ---------- one step, end to end ---------- */
   function flatten(text) {
-    return String(text || "").replace(/[\s−–—]/g, "").replace(/×/g, "*").replace(/÷/g, "/").toLowerCase();
+    return String(text || "").replace(/[\s−–—]/g, function (m) { return m === " " ? "" : "-"; })
+      .replace(/×/g, "*").replace(/÷/g, "/").toLowerCase();
   }
 
   function checkStep(prevEquationText, nextEquationText) {
@@ -520,50 +975,117 @@ var TwoSides = (function () {
     try { next = parseEquation(nextEquationText); }
     catch (e) { return { ok: false, kind: "parse", message: e.message }; }
 
-    /* The learner typed the same line again (spacing and − do not count).
-       A rewrite that means the same thing is allowed: the text differs. */
     if (flatten(prevEquationText) === flatten(nextEquationText)) {
       return { ok: false, kind: "same", message: "That is the same equation you already have. Make a move first." };
     }
+
+    var prevParts = String(prevEquationText).split("=");
+    var nextParts = String(nextEquationText).split("=");
+    var texts = { prevLeft: prevParts[0], prevRight: prevParts[1] };
+
     if (!sameSolution(prev, next)) {
-      return { ok: false, kind: "broken", message: explainBroken(prev, next), next: next };
+      var diag = diagnose(prev, next, texts);
+      return {
+        ok: false, kind: "broken", message: diag.detail, diagnosis: diag,
+        diff: diag.diff, next: next
+      };
     }
+
     var move = detectMove(prev, next);
     if (!move) {
-      return { ok: false, kind: "unclear", message: "That keeps the same solution, but I cannot name the move. Use one move at a time.", next: next };
+      var term = terminalOf(next);
+      if (term) {
+        return {
+          ok: false, kind: "answer",
+          message: term.kind === "solved"
+            ? "That is the answer, not a step. The line above has to be turned into it by one move you can name."
+            : "That is the end of the equation, not a step. Show the move that gets there."
+        };
+      }
+      /* same solution, but more than one thing changed */
+      var dL = psub(next.left, prev.left), dR = psub(next.right, prev.right);
+      return {
+        ok: false, kind: "many",
+        message: "That is more than one move at once: the left side " + changeLine(dL) +
+          " and the right side " + changeLine(dR) + ". Do one of them, write the line, then the next.",
+        diff: diffOf(prev, next)
+      };
     }
+
     move.label = moveLabel(move);
+    var choices = moveChoices(move);
+    var terminal = terminalOf(next);
     return {
       ok: true, kind: "legal", move: move, next: next,
       done: isSolved(next), x: solutionValue(next),
-      equation: eqString(next), choices: moveChoices(move)
+      terminal: terminal,
+      equation: eqString(next), choices: choices.map(function (c) { return c.label; }),
+      notes: choices.map(function (c) { return c.note; }),
+      changes: diffOf(prev, next)
     };
   }
 
   return {
     parse: parse, parseEquation: parseEquation, eqString: eqString,
     solve: solve, sameSolution: sameSolution, isSolved: isSolved,
-    solutionValue: solutionValue, checkStep: checkStep,
-    detectMove: detectMove, moveLabel: moveLabel, moveChoices: moveChoices,
-    explainBroken: explainBroken, fstr: fstr, pstr: pstr,
+    solutionValue: solutionValue, terminalOf: terminalOf,
+    checkStep: checkStep, detectMove: detectMove, moveLabel: moveLabel,
+    moveChoices: moveChoices, diagnose: diagnose, diffOf: diffOf, suggestMove: suggestMove,
+    changeLine: changeLine, fstr: fstr, pstr: pstr, P: P,
     /* exposed for tests */
-    _F: F, _peq: peq, _ZERO: ZERO
+    _F: F, _peq: peq, _ZERO: ZERO, _pisSingleTerm: pisSingleTerm
   };
 })();
 </script>
-<script>/* Two Sides — UI. All checking happens in algebra.js. */
+<script>/* Two Sides — UI. All checking happens in algebra.js; the problem deck is
+ * problems.js. This file keeps state, renders the two columns and writes the
+ * chain report a teacher can keep. */
 (function () {
   "use strict";
 
+  var START_ITEM = 0;
+  var PRACTICE = 6;
+
   var S = {
+    seed: 0,
+    deck: [],
     item: 0,
-    equation: ITEMS[0].eq,
+    equation: "",
     steps: [],
-    phase: "input",     /* input | choose | done */
+    phase: "input",       /* input | choose | done */
     pending: null,
+    terminal: null,       /* solved | none | all */
     feedback: null,
+    lastInput: null,
     broken: 0,
-    showHint: false
+    mistakes: {},         /* misconception id -> count */
+    moveNames: {},        /* move label -> count */
+    showHint: false,
+    hintLevel: 0,
+    report: false
+  };
+
+  var MISTAKE_NAMES = {
+    one_side: "only one side changed",
+    sign_transfer: "sign moved the wrong way",
+    partial_bracket: "only the x term in the bracket",
+    x_one_side: "x changed on one side",
+    different_amount: "both sides changed by different amounts",
+    different: "the line stopped being the same equation",
+    answer: "wrote the answer, not a step",
+    many: "two moves at once"
+  };
+
+  var MISTAKE_ADVICE = {
+    one_side: "Try it again: write the same operation on the other side too, then check.",
+    sign_transfer: "Redo the step by adding that term to both sides — the sign travels with the term.",
+    partial_bracket: "Multiply each term inside the bracket separately, then add the results.",
+    x_one_side: "Do the same thing to the x term on the other side.",
+    different_amount: "Write both sides after the same single operation.",
+    different: "Copy the line above exactly, then change one thing in it.",
+    answer: "Start from the line above and take one step towards the answer.",
+    many: "Undo, then do only the first of the two moves.",
+    name_mismatch: "Compare the two lines: which single thing happened to both sides?"
   };
 
   function esc(s) {
@@ -572,157 +1094,269 @@ var TwoSides = (function () {
     });
   }
 
-  function sides(text) {
-    var parts = String(text).split("=");
-    return { left: parts[0], right: parts[1] };
+  /* ---------------------------------------------------------------- deck */
+  function buildDeck(seed) {
+    var deck = [];
+    for (var i = 0; i < ITEMS.length; i++) {
+      deck.push({ eq: ITEMS[i].eq, band: ITEMS[i].band, title: ITEMS[i].title, hint: ITEMS[i].hint, curated: true });
+    }
+    return deck.concat(PROBLEMS.set(seed, PRACTICE));
   }
 
-  function canonical(text) {
-    var eq = TwoSides.parseEquation(text);
-    return { left: TwoSides.pstr(eq.left), right: TwoSides.pstr(eq.right) };
-  }
+  function current() { return S.deck[S.item] || S.deck[0]; }
 
+  /* -------------------------------------------------------------- render */
   function feedbackHtml() {
-    if (!S.feedback) return '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>';
-    return '<div class="feedback ' + (S.feedback.ok ? "good" : "bad") + '" id="feedback" role="status" aria-live="polite">' +
-      "<b>" + esc(S.feedback.title) + "</b>" + esc(S.feedback.text) + "</div>";
+    if (!S.feedback) return "";
+    var f = S.feedback;
+    var out = '<div class="feedback ' + (f.ok ? "good" : "bad") + '" id="feedback" role="status" aria-live="polite">' +
+      '<b>' + esc(f.title) + "</b>" + esc(f.text);
+    if (f.diff) {
+      out += '<table class="diff"><caption>What changed</caption>' +
+        "<tr><th>left side</th><td>" + esc(f.diff.left.line) + "</td></tr>" +
+        "<tr><th>right side</th><td>" + esc(f.diff.right.line) + "</td></tr></table>";
+    }
+    if (f.advice) out += '<p class="advice">' + esc(f.advice) + "</p>";
+    return out + "</div>";
   }
 
-  function logHtml() {
-    if (!S.steps.length) return "";
+  function chainHtml() {
+    var rows = S.steps.slice();
+    var pending = S.phase === "choose" && S.pending ? S.pending : null;
+    if (!rows.length && !pending) {
+      return '<p class="empty">Each legal step you name lands here. The chain — not the last number — is the answer you hand in.</p>';
+    }
     var out = '<ol class="log" aria-label="Your steps">';
-    for (var i = 0; i < S.steps.length; i++) {
-      out += '<li><span class="eq">' + esc(S.steps[i].equation) + '</span>' +
-        '<span class="why">' + esc(S.steps[i].move) + "</span></li>";
+    for (var i = 0; i < rows.length; i++) {
+      out += "<li><span class=\"num\">" + (i + 1) + '</span><span class="eq">' + esc(rows[i].equation) +
+        '</span><span class="why">' + esc(rows[i].move) + "</span></li>";
+    }
+    if (pending) {
+      out += "<li class=\"pending\"><span class=\"num\">" + (rows.length + 1) + '</span><span class="eq">' +
+        esc(pending.equation) + '</span><span class="why">naming the move…</span></li>';
     }
     return out + "</ol>";
   }
 
-  function itemPicker() {
-    var out = '<div class="picker" role="group" aria-label="Choose an equation">';
-    for (var i = 0; i < ITEMS.length; i++) {
-      out += '<button data-act="pick" data-i="' + i + '"' +
-        (i === S.item ? ' aria-pressed="true"' : "") + ">" + esc(ITEMS[i].eq) + "</button>";
+  function summaryHtml() {
+    var keys = Object.keys(S.mistakes);
+    var legal = S.steps.length;
+    var out = '<dl class="tally"><div><dt>legal steps</dt><dd>' + legal + "</dd></div>" +
+      "<div><dt>steps refused</dt><dd>" + S.broken + "</dd></div></dl>";
+    if (keys.length) {
+      out += '<h3>What the checker saw</h3><ul class="mistakes">';
+      for (var i = 0; i < keys.length; i++) {
+        out += "<li><b>" + esc(S.mistakes[keys[i]]) + "×</b> " + esc(MISTAKE_NAMES[keys[i]] || keys[i]) + "</li>";
+      }
+      out += "</ul>";
+    }
+    return out;
+  }
+
+  function reportHtml() {
+    if (!S.report) {
+      return '<button class="link" data-act="report">Make a report for my teacher</button>';
+    }
+    return '<h3>Report</h3>' +
+      '<p class="note">Copy this into a notebook, a message or a printed sheet. It is only what happened here — nothing is sent anywhere.</p>' +
+      '<textarea id="reportbox" class="report" rows="9" readonly>' + esc(reportText()) + "</textarea>" +
+      '<div class="tools"><button data-act="copy">Copy</button><button data-act="report">Close</button></div>';
+  }
+
+  function pickerHtml() {
+    var out = '<div class="picker" role="group" aria-label="Choose a problem">';
+    for (var i = 0; i < S.deck.length; i++) {
+      out += '<button data-act="pick" data-i="' + i + '"' + (i === S.item ? ' aria-pressed="true"' : "") + ">" +
+        esc(S.deck[i].eq) + "</button>";
+    }
+    out += "</div>";
+    return '<p class="small">Problems you can work on · ' + S.deck.length + " in this set · " +
+      '<button class="link" data-act="newset">new set</button></p>' + out;
+  }
+
+  function headerHtml() {
+    var p = current();
+    var band = PROBLEMS.bandShort(p.band) || p.title || "";
+    var progress = S.steps.length
+      ? S.steps.length + " step" + (S.steps.length === 1 ? "" : "s") +
+        (S.broken ? " · " + S.broken + " broke the equality" : "")
+      : "";
+    return '<div class="workhead"><span class="band">' + esc(band) + "</span>" +
+      (progress ? '<span class="progress">' + esc(progress) + "</span>" : "") +
+      '<span class="pos">Problem ' + (S.item + 1) + " of " + S.deck.length + "</span></div>";
+  }
+
+  function inputCard() {
+    var eq = TwoSides.parseEquation(S.equation);
+    var left = TwoSides.pstr(eq.left), right = TwoSides.pstr(eq.right);
+    var val = S.lastInput || { lhs: left, rhs: right };
+    var p = current();
+    return headerHtml() +
+      '<div class="equation" id="current"><span>' + esc(left) + '</span><span class="eqsign" aria-hidden="true">=</span><span>' + esc(right) + "</span></div>" +
+      '<form id="stepform" autocomplete="off">' +
+      '<div class="row">' +
+      '<label class="side"><span>Left side</span>' +
+      '<input id="lhs" name="lhs" value="' + esc(val.lhs) + '" aria-describedby="formhint" inputmode="text" spellcheck="false"></label>' +
+      '<span class="equals" aria-hidden="true">=</span>' +
+      '<label class="side"><span>Right side</span>' +
+      '<input id="rhs" name="rhs" value="' + esc(val.rhs) + '" aria-describedby="formhint" inputmode="text" spellcheck="false"></label>' +
+      "</div>" +
+      '<p class="note" id="formhint">Write the next line: one move, then the whole equation. Numbers, x, + - * / and brackets.</p>' +
+      '<div class="tools"><button class="primary" type="submit">Check this step</button>' +
+      '<button type="button" data-act="hint" aria-pressed="' + (S.hintLevel ? "true" : "false") + '">' +
+        (S.hintLevel === 0 ? "Hint" : S.hintLevel === 1 ? "Another hint" : "Hide hints") + "</button>" +
+      (S.steps.length ? '<button type="button" data-act="undo">Undo last step</button>' : "") +
+      '<button type="button" data-act="reset">Start again</button></div>' +
+      "</form>" +
+      hintHtml() +
+      feedbackHtml();
+  }
+
+  function hintHtml() {
+    if (!S.hintLevel) return "";
+    var p = current();
+    var out = '<div class="hintbox" role="note">';
+    out += '<p class="note">' + esc(p.hint || PROBLEMS.bandHint(p.band) || "") + "</p>";
+    if (S.hintLevel > 1) {
+      var move = TwoSides.suggestMove(S.equation);
+      out += move
+        ? '<p class="note nextmove">One move that is legal from here: <b>' + esc(move.label) + "</b> — that gives <span class=\"mono\">" + esc(move.text) + "</span>. Try writing it yourself, or check it to see the name question.</p>"
+        : '<p class="note">This line cannot go further: it is already an answer.</p>';
     }
     return out + "</div>";
   }
 
-  function inputView() {
-    var c = canonical(S.equation);
-    var item = ITEMS[S.item];
-    return '<h1>' + esc(COPY.title) + "</h1>" +
-      '<p class="lead">' + esc(COPY.tagline) + "</p>" +
-      '<div class="card">' +
-      '<p class="small">Equation ' + (S.item + 1) + " of " + ITEMS.length + " · " + esc(item.title) + "</p>" +
-      '<div class="equation" id="current">' + esc(c.left) + " = " + esc(c.right) + "</div>" +
-      '<form id="stepform" autocomplete="off">' +
-      '<div class="row">' +
-      '<label class="side"><span>Left side</span>' +
-      '<input id="lhs" name="lhs" value="' + esc(c.left) + '" aria-describedby="formhint" inputmode="text"></label>' +
-      '<span class="equals" aria-hidden="true">=</span>' +
-      '<label class="side"><span>Right side</span>' +
-      '<input id="rhs" name="rhs" value="' + esc(c.right) + '" aria-describedby="formhint" inputmode="text"></label>' +
-      "</div>" +
-      '<p class="note" id="formhint">One move at a time. For example, take 5 off both sides and write the result.</p>' +
-      '<button class="primary" type="submit">' + esc(COPY.checkButton) + "</button>" +
-      "</form>" + feedbackHtml() +
-      '<div class="tools">' +
-      '<button data-act="hint" aria-pressed="' + (S.showHint ? "true" : "false") + '">Hint</button>' +
-      '<button data-act="reset">' + esc(COPY.resetButton) + "</button>" +
-      "</div>" +
-      (S.showHint ? '<p class="note hinttext">' + esc(item.hint) + "</p>" : "") +
-      "</div>" +
-      (S.steps.length ? '<div class="card"><h2>Your chain</h2>' + logHtml() + "</div>" : "") +
-      '<div class="card muted"><h2>Why the move matters</h2>' +
-      "<p>A final answer can be guessed. A chain of legal moves cannot: each line has to keep both sides equal, and you have to know which move got you there.</p></div>";
-  }
-
-  function chooseView() {
+  function chooseCard() {
     var res = S.pending;
-    var out = '<h1>' + esc(COPY.title) + "</h1>" +
-      '<p class="lead">' + esc(COPY.tagline) + "</p>" +
-      '<div class="card">' +
-      '<p class="small">Step accepted — the solution did not change.</p>' +
-      '<div class="equation">' + esc(res.equation) + "</div>" +
-      '<h2>' + esc(COPY.moveQuestion) + "</h2>" +
-      '<div class="options" role="group" aria-labelledby="moveq">' +
-      '<span class="sr-only" id="moveq">What did you just do?</span>';
+    var out = headerHtml() +
+      '<div class="equation accepted"><span>' + esc(res.equation.split(" = ")[0]) + '</span><span class="eqsign" aria-hidden="true">=</span><span>' + esc((res.equation.split(" = ")[1] || "")) + "</span></div>" +
+      '<p class="note">Both sides still match. One thing left: name the move.</p>' +
+      '<h2 id="moveq">What did you just do?</h2>' +
+      '<div class="options" role="group" aria-labelledby="moveq">';
     for (var i = 0; i < res.choices.length; i++) {
-      out += '<button class="option" data-act="move" data-c="' + esc(res.choices[i]) + '">' +
+      out += '<button class="option" data-act="move" data-c="' + esc(res.choices[i]) + '" data-i="' + i + '">' +
         '<span class="key" aria-hidden="true">' + (i + 1) + "</span>" +
         '<span class="label">' + esc(res.choices[i]) + "</span></button>";
     }
-    out += "</div>" + feedbackHtml() + "</div>" +
-      (S.steps.length ? '<div class="card"><h2>Your chain</h2>' + logHtml() + "</div>" : "");
+    out += "</div>" +
+      '<p class="note keys">Or press 1–4.</p>' +
+      feedbackHtml() +
+      '<div class="tools"><button data-act="back">Back to the line</button></div>';
     return out;
   }
 
-  function doneView() {
-    var x = S.pending && S.pending.x ? TwoSides.fstr(S.pending.x) : "";
-    return '<h1>' + esc(COPY.title) + "</h1>" +
-      '<p class="lead">' + esc(COPY.tagline) + "</p>" +
-      '<div class="card solved">' +
-      '<p class="small">Solved</p>' +
-      '<div class="equation big">x = ' + esc(x) + "</div>" +
-      "<p>" + esc(COPY.solvedLead) + "</p>" +
-      "<p class=\"note\">" + S.steps.length + " legal steps" +
+  function doneCard() {
+    var t = S.terminal || { kind: "solved", x: S.pending && S.pending.x };
+    var head, lead;
+    if (t.kind === "solved") {
+      head = "x = " + TwoSides.fstr(t.x);
+      lead = "Every step in the chain kept both sides equal, so the answer is earned, not guessed.";
+    } else if (t.kind === "none") {
+      head = "No solution";
+      lead = "x cancelled out on both sides and what is left is false. No value of x can make the equation true — and that is an answer too.";
+    } else {
+      head = "Every number works";
+      lead = "x cancelled out and both sides ended the same. The equation is true whatever x is.";
+    }
+    return '<div class="card solved">' +
+      '<p class="small">' + (t.kind === "solved" ? "Solved" : "End of the chain") + "</p>" +
+      '<div class="equation big">' + esc(head) + "</div>" +
+      "<p>" + esc(lead) + "</p>" +
+      '<p class="note">' + S.steps.length + " legal step" + (S.steps.length === 1 ? "" : "s") +
       (S.broken ? " · " + S.broken + " step" + (S.broken === 1 ? "" : "s") + " did not keep both sides equal" : "") +
-      "</p></div>" +
-      '<div class="card"><h2>The chain you built</h2>' + logHtml() + "</div>" +
-      '<div class="tools">' +
-      '<button class="primary" data-act="next">' + esc(COPY.nextButton) + "</button>" +
-      '<button data-act="reset">' + esc(COPY.resetButton) + "</button>" +
-      "</div>";
+      "</p>" +
+      '<div class="tools"><button class="primary" data-act="next">Next problem</button>' +
+      '<button data-act="reset">Try this one again</button>' +
+      '<button data-act="report">Report for a teacher</button></div></div>' +
+      '<div class="card"><h2>The chain you built</h2>' + chainHtml() + "</div>" +
+      (S.report ? '<div class="card">' + reportHtml() + "</div>" : "");
   }
 
   function render() {
-    var body;
-    if (S.phase === "choose") body = chooseView();
-    else if (S.phase === "done") body = doneView();
-    else body = inputView();
-    document.getElementById("main").innerHTML = body + itemPicker();
+    var work, side;
+    if (S.phase === "choose") work = chooseCard();
+    else if (S.phase === "done") work = doneCard();
+    else work = inputCard();
+
+    if (S.phase === "done") {
+      document.getElementById("main").innerHTML = '<div class="done-wrap">' + work + "</div>" + pickerHtml();
+    } else {
+      side = '<div class="card chain"><h2>Your chain</h2>' + chainHtml() + "</div>" +
+        '<div class="card diag"><h2>Session</h2>' + summaryHtml() + reportHtml() + "</div>";
+      document.getElementById("main").innerHTML = '<div class="grid"><div class="work">' + work +
+        "</div><aside class=\"side\">" + side + "</aside></div>" + pickerHtml();
+    }
+    focusAfterRender();
+  }
+
+  function focusAfterRender() {
     var f = document.getElementById("feedback");
-    if (f && S.feedback) { f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); }
+    if (f && S.feedback) { f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); return; }
+    if (S.phase === "choose") {
+      var first = document.querySelector(".option");
+      if (first) first.focus({ preventScroll: true });
+      return;
+    }
+    var lhs = document.getElementById("lhs");
+    if (lhs) { lhs.focus({ preventScroll: true }); lhs.setSelectionRange(lhs.value.length, lhs.value.length); }
   }
 
-  function load() {
-    var raw = window.localStorage.getItem("twosides.v1");
-    if (!raw) return;
+  /* --------------------------------------------------------------- state */
+  function persist() {
     try {
-      var s = JSON.parse(raw);
-      if (typeof s.item === "number" && ITEMS[s.item]) {
-        S.item = s.item;
-        S.steps = Array.isArray(s.steps) ? s.steps.slice(0, 12) : [];
-        S.equation = s.equation || ITEMS[s.item].eq;
-        S.phase = s.phase === "done" || s.phase === "choose" ? s.phase : "input";
-        S.pending = s.pending || null;
-        S.broken = s.broken || 0;
-        if (S.phase === "choose" && !S.pending) S.phase = "input";
-        if (S.phase === "done" && !S.pending) S.phase = "input";
-      }
-    } catch (e) {}
-  }
-
-  function save() {
-    try {
-      window.localStorage.setItem("twosides.v1", JSON.stringify({
-        item: S.item, equation: S.equation, steps: S.steps,
-        phase: S.phase, pending: S.pending, broken: S.broken
+      window.localStorage.setItem("twosides.v2", JSON.stringify({
+        seed: S.seed, item: S.item, equation: S.equation, steps: S.steps,
+        phase: S.phase, pending: S.pending, terminal: S.terminal,
+        broken: S.broken, mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
       }));
     } catch (e) {}
   }
 
-  function startItem(i) {
+  function restore() {
+    var raw;
+    try { raw = window.localStorage.getItem("twosides.v2"); } catch (e) { return false; }
+    if (!raw) return false;
+    try {
+      var s = JSON.parse(raw);
+      if (typeof s.seed !== "number") return false;
+      S.seed = s.seed;
+      S.deck = buildDeck(S.seed);
+      if (typeof s.item !== "number" || !S.deck[s.item]) return false;
+      S.item = s.item;
+      S.equation = s.equation || S.deck[s.item].eq;
+      S.steps = Array.isArray(s.steps) ? s.steps.slice(0, 20) : [];
+      S.phase = s.phase === "done" || s.phase === "choose" ? s.phase : "input";
+      S.pending = s.pending || null;
+      S.terminal = s.terminal || null;
+      S.broken = s.broken || 0;
+      S.mistakes = s.mistakes || {};
+      S.moveNames = s.moveNames || {};
+      S.hintLevel = s.hintLevel || 0;
+      if (S.phase !== "input" && !S.pending) S.phase = "input";
+      if (S.phase === "done" && !S.terminal) S.phase = "input";
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function startProblem(i) {
     S.item = i;
-    S.equation = ITEMS[i].eq;
+    S.equation = S.deck[i].eq;
     S.steps = [];
     S.phase = "input";
     S.pending = null;
+    S.terminal = null;
     S.feedback = null;
-    S.broken = 0;
-    S.showHint = false;
-    save();
+    S.lastInput = null;
+    S.hintLevel = 0;
+    S.report = false;
+    persist();
     render();
+  }
+
+  function newSet() {
+    S.seed = (Math.floor(Math.random() * 2147483646) + 1) >>> 0;
+    S.deck = buildDeck(S.seed);
+    startProblem(0);
   }
 
   function splitInput() {
@@ -732,53 +1366,129 @@ var TwoSides = (function () {
   }
 
   function checkStep() {
-    var res = TwoSides.checkStep(S.equation, splitInput());
+    var typed = splitInput();
+    var res = TwoSides.checkStep(S.equation, typed);
     if (!res.ok) {
+      S.lastInput = { lhs: (document.getElementById("lhs") || {}).value, rhs: (document.getElementById("rhs") || {}).value };
+      var id = res.kind === "broken" ? res.diagnosis.id : res.kind;
+      S.mistakes[id] = (S.mistakes[id] || 0) + 1;
       if (res.kind === "broken") S.broken += 1;
-      S.feedback = { ok: false, title: res.kind === "broken" ? "Not a legal step" : "I cannot read that step", text: res.message };
-      save();
+      S.feedback = {
+        ok: false,
+        title: res.kind === "broken" ? res.diagnosis.title
+          : res.kind === "answer" ? "That is the finish line, not a step"
+          : res.kind === "many" ? "That is two moves at once"
+          : res.kind === "same" ? "Same line" : "I cannot read that step",
+        text: res.message,
+        diff: res.diff || null,
+        advice: MISTAKE_ADVICE[id] || null
+      };
+      if (S.broken >= 2 && !S.hintLevel) S.hintLevel = 2;
+      persist();
       render();
       return;
     }
-    S.pending = { equation: res.equation, move: res.move, label: TwoSides.moveLabel(res.move), choices: res.choices, done: res.done, x: res.x };
+    S.pending = {
+      equation: res.equation, move: res.move, label: res.move.label,
+      choices: res.choices, notes: res.notes, terminal: res.terminal, x: res.x
+    };
     S.phase = "choose";
-    S.feedback = { ok: true, title: "Both sides still equal", text: "The solution did not change. Now name the move you made." };
-    save();
+    S.feedback = null;
+    S.lastInput = null;
+    persist();
     render();
   }
 
   function confirmMove(choice) {
+    var idx = S.pending.choices.indexOf(choice);
     if (choice === S.pending.label) {
       S.steps.push({ equation: S.pending.equation, move: S.pending.label });
+      S.moveNames[S.pending.label] = (S.moveNames[S.pending.label] || 0) + 1;
       S.equation = S.pending.equation;
-      if (S.pending.done) {
+      S.terminal = S.pending.terminal;
+      if (S.terminal) {
         S.phase = "done";
         S.feedback = null;
       } else {
         S.phase = "input";
-        S.feedback = { ok: true, title: "Right — " + S.pending.label, text: "Both sides kept the same value. Write the next step." };
+        S.feedback = { ok: true, title: "Right — " + S.pending.label, text: "Both sides kept the same value. Write the next line." };
       }
     } else {
+      var note = (idx >= 0 && S.pending.notes[idx]) || "";
       S.feedback = {
-        ok: false, title: "Look again at what changed",
-        text: "That name does not describe this step. Compare each side before and after: what exactly was done to both of them?"
+        ok: false,
+        title: "Not that one",
+        text: note || "That name does not describe this step.",
+        advice: "Look at the two lines again: which single thing happened to both sides?"
       };
+      S.mistakes.name_mismatch = (S.mistakes.name_mismatch || 0) + 1;
     }
-    save();
+    persist();
+    render();
+  }
+
+  function undo() {
+    if (!S.steps.length) return;
+    S.steps.pop();
+    var last = S.steps.length ? S.steps[S.steps.length - 1].equation : current().eq;
+    S.equation = last;
+    S.phase = "input";
+    S.pending = null;
+    S.terminal = null;
+    S.feedback = null;
+    S.lastInput = null;
+    persist();
     render();
   }
 
   function canvasReset() {
-    S.equation = ITEMS[S.item].eq;
+    S.equation = current().eq;
     S.steps = [];
     S.phase = "input";
     S.pending = null;
+    S.terminal = null;
     S.feedback = null;
-    S.showHint = false;
-    save();
+    S.lastInput = null;
+    S.hintLevel = 0;
+    persist();
     render();
   }
 
+  function reportText() {
+    var p = current();
+    var out = ["Two Sides — " + p.eq, ""];
+    for (var i = 0; i < S.steps.length; i++) {
+      out.push((i + 1) + ". " + S.steps[i].equation);
+      out.push("     " + S.steps[i].move);
+    }
+    if (S.terminal && S.terminal.kind === "solved") out.push("", "Solution: x = " + TwoSides.fstr(S.terminal.x));
+    else if (S.terminal && S.terminal.kind === "none") out.push("", "Solution: none — the two sides cannot be equal.");
+    else if (S.terminal && S.terminal.kind === "all") out.push("", "Solution: every number.");
+    out.push("", S.steps.length + " legal step" + (S.steps.length === 1 ? "" : "s") + " · " + S.broken + " step" + (S.broken === 1 ? "" : "s") + " that broke the equality");
+    var keys = Object.keys(S.mistakes);
+    if (keys.length) {
+      out.push("What went wrong on the way:");
+      for (var k = 0; k < keys.length; k++) {
+        out.push("  - " + (MISTAKE_NAMES[keys[k]] || keys[k]) + " (" + S.mistakes[keys[k]] + ")");
+      }
+    }
+    out.push("", "Checked with Two Sides · no account · nothing was sent anywhere");
+    return out.join("\n");
+  }
+
+  function copyReport() {
+    var box = document.getElementById("reportbox");
+    if (!box) return;
+    box.removeAttribute("readonly");
+    box.select();
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    box.setAttribute("readonly", "readonly");
+    var btn = document.querySelector('[data-act="copy"]');
+    if (btn) btn.textContent = done ? "Copied" : "Select all — copy it";
+  }
+
+  /* ------------------------------------------------------------- events */
   document.addEventListener("submit", function (ev) {
     ev.preventDefault();
     checkStep();
@@ -789,24 +1499,38 @@ var TwoSides = (function () {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "move") confirmMove(el.getAttribute("data-c"));
-    else if (act === "next") startItem((S.item + 1) % ITEMS.length);
+    else if (act === "next") startProblem((S.item + 1) % S.deck.length);
     else if (act === "reset") canvasReset();
-    else if (act === "hint") { S.showHint = !S.showHint; render(); }
-    else if (act === "pick") startItem(Number(el.getAttribute("data-i")));
+    else if (act === "undo") undo();
+    else if (act === "back") { S.phase = "input"; S.feedback = null; S.pending = null; persist(); render(); }
+    else if (act === "hint") { S.hintLevel = (S.hintLevel + 1) % 3; render(); }
+    else if (act === "pick") startProblem(Number(el.getAttribute("data-i")));
+    else if (act === "newset") newSet();
+    else if (act === "report") { S.report = !S.report; render(); }
+    else if (act === "copy") copyReport();
   });
 
   document.addEventListener("keydown", function (ev) {
     var tag = (ev.target && ev.target.tagName) || "";
-    if (tag === "INPUT" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (S.phase === "choose" && ev.key === "Escape") {
+      ev.preventDefault();
+      S.phase = "input"; S.feedback = null; S.pending = null; persist(); render();
+      return;
+    }
     if (S.phase === "choose" && ev.key >= "1" && ev.key <= "4") {
       var idx = Number(ev.key) - 1;
       if (S.pending && S.pending.choices[idx]) { ev.preventDefault(); confirmMove(S.pending.choices[idx]); }
     }
   });
 
-  load();
+  S.seed = (Math.floor(Math.random() * 2147483646) + 1) >>> 0;
+  S.deck = buildDeck(S.seed);
+  if (!restore()) {
+    S.equation = S.deck[START_ITEM].eq;
+  }
   render();
-  window.TwoSidesApp = { state: function () { return S; } };
+  window.TwoSidesApp = { state: function () { return S; }, report: reportText };
 })();
 </script>
 </body>

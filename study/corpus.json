@@ -1,0 +1,59 @@
+{
+  "about": "A labelled set of steps written for this evaluation, independently of the checker's code. label 'legal' means the step must be accepted; any other label is the mistake the learner made, named the way a teacher would name it.",
+  "window": "Steps that occur while solving linear equations in one variable, the range the app claims (see README limitations).",
+  "cases": [
+    {"id": "L01", "prev": "3x - 5 = x + 7", "next": "3x = x + 12", "label": "legal", "why": "add 5 to both sides"},
+    {"id": "L02", "prev": "3x = x + 12", "next": "2x = 12", "label": "legal", "why": "subtract x from both sides"},
+    {"id": "L03", "prev": "2x = 12", "next": "x = 6", "label": "legal", "why": "divide both sides by 2"},
+    {"id": "L04", "prev": "2(x + 3) = 14", "next": "2x + 6 = 14", "label": "legal", "why": "rewrite one side"},
+    {"id": "L05", "prev": "5 - 2x = 11", "next": "-2x = 6", "label": "legal", "why": "subtract 5 from both sides"},
+    {"id": "L06", "prev": "-2x = 6", "next": "x = -3", "label": "legal", "why": "divide both sides by -2"},
+    {"id": "L07", "prev": "x/3 + 4 = 9", "next": "x/3 = 5", "label": "legal", "why": "subtract 4 from both sides"},
+    {"id": "L08", "prev": "x/3 = 5", "next": "x = 15", "label": "legal", "why": "multiply both sides by 3"},
+    {"id": "L09", "prev": "4x + 3 = 3x + 8", "next": "x + 3 = 8", "label": "legal", "why": "subtract 3x from both sides"},
+    {"id": "L10", "prev": "2x = 12", "next": "12 = 2x", "label": "legal", "why": "swap the two sides"},
+    {"id": "L11", "prev": "2x = 12", "next": "4x = 24", "label": "legal", "why": "multiply both sides by 2"},
+    {"id": "L12", "prev": "3x = x + 12", "next": "3x - x = 12", "label": "legal", "why": "subtract x, leaving the left side unsimplified"},
+    {"id": "L13", "prev": "5 - 2x = 11", "next": "-2x + 5 = 11", "label": "legal", "why": "reorder the terms on one side"},
+    {"id": "L14", "prev": "x/2 = 3", "next": "x = 6", "label": "legal", "why": "multiply both sides by 2"},
+    {"id": "L15", "prev": "6x = 18", "next": "2x = 6", "label": "legal", "why": "divide both sides by 3"},
+    {"id": "L16", "prev": "2(x - 1) = 8", "next": "2x - 2 = 8", "label": "legal", "why": "multiply the bracket out"},
+    {"id": "L17", "prev": "x + 7 = 3x - 1", "next": "7 = 2x - 1", "label": "legal", "why": "subtract x from both sides"},
+    {"id": "L18", "prev": "3 = x/4", "next": "12 = x", "label": "legal", "why": "multiply both sides by 4"},
+
+    {"id": "I01", "prev": "3x - 5 = x + 7", "next": "3x = x + 7", "label": "one_side", "why": "took 5 off the left side only"},
+    {"id": "I02", "prev": "2x = 12", "next": "2x = 13", "label": "one_side", "why": "added 1 to the right side only"},
+    {"id": "I03", "prev": "4x + 3 = 3x + 8", "next": "4x = 3x + 8", "label": "one_side", "why": "took 3 off the left side only"},
+    {"id": "I04", "prev": "x/3 + 4 = 9", "next": "x/3 = 9", "label": "one_side", "why": "took 4 off the left side only"},
+
+    {"id": "I05", "prev": "3x - 5 = x + 7", "next": "3x = x + 2", "label": "sign_transfer", "why": "moved -5 across keeping its sign"},
+    {"id": "I06", "prev": "2x + 3 = 9", "next": "2x = 9 + 3", "label": "sign_transfer", "why": "moved +3 across keeping its sign"},
+    {"id": "I07", "prev": "5 - 2x = 11", "next": "-2x = 16", "label": "sign_transfer", "why": "moved the 5 to the right without changing its sign"},
+    {"id": "I08", "prev": "x/3 + 4 = 9", "next": "x/3 = 9 + 4", "label": "sign_transfer", "why": "moved +4 across keeping its sign"},
+
+    {"id": "I09", "prev": "2(x + 3) = 14", "next": "2x + 3 = 14", "label": "partial_bracket", "why": "multiplied only the x term inside the bracket"},
+    {"id": "I10", "prev": "3(x - 2) = 9", "next": "3x - 2 = 9", "label": "partial_bracket", "why": "multiplied only the x term inside the bracket"},
+    {"id": "I11", "prev": "-(x - 4) = 10", "next": "-x - 4 = 10", "label": "partial_bracket", "why": "negative sign applied to the first term only"},
+    {"id": "I12", "prev": "4(x + 2) = 20", "next": "4x + 2 = 20", "label": "partial_bracket", "why": "multiplied only the x term inside the bracket"},
+    {"id": "I13", "prev": "5(2x - 1) = 45", "next": "10x - 1 = 45", "label": "partial_bracket", "why": "multiplied only the x term inside the bracket"},
+
+    {"id": "I14", "prev": "2x + 1 = x + 4", "next": "3x + 2 = x + 5", "label": "x_one_side", "why": "changed the x term on the left only"},
+    {"id": "I15", "prev": "5 - 2x = 11", "next": "5 - 4x = 13", "label": "x_one_side", "why": "doubled the x term on the left only"},
+    {"id": "I16", "prev": "x/3 + 4 = 9", "next": "x + 4 = 27", "label": "x_one_side", "why": "multiplied the x term by 3, and the right side by 3"}, 
+
+    {"id": "I17", "prev": "2x = 12", "next": "2x + 2 = 13", "label": "different_amount", "why": "both sides changed, by different amounts"},
+    {"id": "I18", "prev": "x + 5 = 9", "next": "x = 9 - 3", "label": "different_amount", "why": "took 5 off the left and 3 off the right"},
+    {"id": "I19", "prev": "3x = 9", "next": "3x + 1 = 9 + 2", "label": "different_amount", "why": "both sides changed, by different amounts"},
+
+    {"id": "I20", "prev": "3x - 5 = x + 7", "next": "x = 6", "label": "answer", "why": "wrote the answer instead of a step"},
+    {"id": "I21", "prev": "2(x + 3) = 14", "next": "x = 4", "label": "answer", "why": "wrote the answer instead of a step"},
+    {"id": "I22", "prev": "x/3 + 4 = 9", "next": "x = 15", "label": "answer", "why": "wrote the answer instead of a step"},
+
+    {"id": "I23", "prev": "3x - 5 = x + 7", "next": "2x = 12", "label": "many", "why": "subtracted x and added 5 in one line"},
+    {"id": "I24", "prev": "5 - 2x = 11", "next": "-x = 3", "label": "many", "why": "divided by 2 and subtracted 5 in one line"},
+
+    {"id": "I25", "prev": "2x = 12", "next": "3x = 12", "label": "one_side", "why": "changed the x term on the left only"},
+    {"id": "I26", "prev": "3x = x + 12", "next": "3x = 12", "label": "one_side", "why": "removed the x term on the right only"},
+    {"id": "I27", "prev": "x + 2 = 5", "next": "x + 2 = 6", "label": "one_side", "why": "changed the right side only"}
+  ]
+}

@@ -4,19 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Sides — an equation checker that grades the move, not the answer</title>
-<meta name="description" content="A step-by-step equation checker for linear equations: it verifies that each line keeps both sides equal, and asks the learner to name the move before moving on.">
+<meta name="description" content="A step-by-step equation checker for linear equations: it verifies that each line keeps both sides equal, names the mistake when it does not, and asks the learner to name the move before moving on.">
 <meta name="theme-color" content="#f7f6f3">
 <style>%%STYLES%%</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the working area</a>
 <header class="top">
   <span class="brand"><span class="dot" aria-hidden="true"></span>Two Sides</span>
-  <span class="meta">Built for ConstructEd 2026 · no account · works offline</span>
+  <span class="meta">Built for ConstructEd 2026 · no account · one file · works offline</span>
 </header>
 <div class="wrap">
+  <section class="hero">
+    <h1>Two Sides</h1>
+    <p class="lead">An equation checker that grades the move, not the answer.</p>
+    <p class="pitch">A right answer can be guessed or copied. The line in between cannot:
+      write each step, and name the move that makes it legal. When a step breaks the
+      equality, the app says which mistake did it.</p>
+    <ol class="strip">
+      <li><span>1</span>Write the next line</li>
+      <li><span>2</span>Name the move</li>
+      <li><span>3</span>The chain is your answer</li>
+    </ol>
+  </section>
+  <noscript><p class="note">Two Sides checks steps in the browser, so it needs JavaScript. Nothing is sent anywhere either way.</p></noscript>
   <main id="main" tabindex="-1"></main>
+  <footer class="foot">
+    <p>Linear equations in one variable, exact fractions, no network. Every number the app shows is
+      computed from what you typed — nothing is sent anywhere.</p>
+  </footer>
 </div>
 <script>%%ITEMS%%</script>
+<script>%%PROBLEMS%%</script>
 <script>%%ALGEBRA%%</script>
 <script>%%APP%%</script>
 </body>
