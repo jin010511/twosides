@@ -217,3 +217,19 @@ def test_nothing_is_requested_from_the_network(browser) -> None:
     external = [u for u in requests if not u.startswith("file:")]
     assert external == [], external
     page.close()
+
+
+def test_a_bracket_problem_is_shown_as_written(browser) -> None:
+    """The learner has to see the bracket to be able to multiply it out."""
+    page, errors = open_page(browser, 390, 844)
+    chips = page.evaluate("TwoSidesApp.state().deck.map(function (d) { return d.eq; })")
+    index = chips.index("2(x + 3) = 14")
+    page.click(f'.picker button[data-i="{index}"]')
+    page.wait_for_selector("#stepform")
+    assert page.inner_text("#current").replace("\n", "").strip().startswith("2(x + 3)")
+    assert page.eval_on_selector("#lhs", "e => e.value") == "2(x + 3)"
+    submit(page, "2x + 6", "14")
+    page.wait_for_selector(".options")
+    assert page.evaluate("TwoSidesApp.state().pending.label") == "rewrite one side without changing its value"
+    assert errors == []
+    page.close()

@@ -12,6 +12,7 @@
     deck: [],
     item: 0,
     equation: "",
+    display: "",          /* what the learner sees: the problem as written (brackets stay) */
     steps: [],
     phase: "input",       /* input | choose | done */
     pending: null,
@@ -148,8 +149,9 @@
   }
 
   function inputCard() {
-    var eq = TwoSides.parseEquation(S.equation);
-    var left = TwoSides.pstr(eq.left), right = TwoSides.pstr(eq.right);
+    var shown = S.display || S.equation;
+    var parts = String(shown).split("=");
+    var left = parts[0].trim(), right = (parts[1] || "").trim();
     var val = S.lastInput || { lhs: left, rhs: right };
     var p = current();
     return headerHtml() +
@@ -266,7 +268,7 @@
   function persist() {
     try {
       window.localStorage.setItem("twosides.v2", JSON.stringify({
-        seed: S.seed, item: S.item, equation: S.equation, steps: S.steps,
+        seed: S.seed, item: S.item, equation: S.equation, display: S.display, steps: S.steps,
         phase: S.phase, pending: S.pending, terminal: S.terminal,
         broken: S.broken, mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
       }));
@@ -285,6 +287,7 @@
       if (typeof s.item !== "number" || !S.deck[s.item]) return false;
       S.item = s.item;
       S.equation = s.equation || S.deck[s.item].eq;
+      S.display = s.display || S.equation;
       S.steps = Array.isArray(s.steps) ? s.steps.slice(0, 20) : [];
       S.phase = s.phase === "done" || s.phase === "choose" ? s.phase : "input";
       S.pending = s.pending || null;
@@ -302,6 +305,7 @@
   function startProblem(i) {
     S.item = i;
     S.equation = S.deck[i].eq;
+    S.display = S.deck[i].eq;
     S.steps = [];
     S.phase = "input";
     S.pending = null;
@@ -366,6 +370,7 @@
       S.steps.push({ equation: S.pending.equation, move: S.pending.label });
       S.moveNames[S.pending.label] = (S.moveNames[S.pending.label] || 0) + 1;
       S.equation = S.pending.equation;
+      S.display = S.pending.equation;
       S.terminal = S.pending.terminal;
       if (S.terminal) {
         S.phase = "done";
@@ -393,6 +398,7 @@
     S.steps.pop();
     var last = S.steps.length ? S.steps[S.steps.length - 1].equation : current().eq;
     S.equation = last;
+    S.display = last;
     S.phase = "input";
     S.pending = null;
     S.terminal = null;
@@ -404,6 +410,7 @@
 
   function canvasReset() {
     S.equation = current().eq;
+    S.display = current().eq;
     S.steps = [];
     S.phase = "input";
     S.pending = null;
@@ -489,6 +496,7 @@
   S.deck = buildDeck(S.seed);
   if (!restore()) {
     S.equation = S.deck[START_ITEM].eq;
+    S.display = S.equation;
   }
   render();
   window.TwoSidesApp = { state: function () { return S; }, report: reportText };
