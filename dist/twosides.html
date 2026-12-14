@@ -1326,7 +1326,8 @@ var TwoSides = (function () {
       if (typeof s.item !== "number" || !S.deck[s.item]) return false;
       S.item = s.item;
       S.equation = s.equation || S.deck[s.item].eq;
-      S.display = s.display || S.equation;
+      S.display = s.display || (S.steps.length ? S.equation : S.deck[s.item].eq);
+      if (!S.steps.length) S.equation = S.display;
       S.steps = Array.isArray(s.steps) ? s.steps.slice(0, 20) : [];
       S.phase = s.phase === "done" || s.phase === "choose" ? s.phase : "input";
       S.pending = s.pending || null;
