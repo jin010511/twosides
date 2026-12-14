@@ -149,6 +149,7 @@ def test_second_mistake_brings_the_concrete_hint_by_itself(browser) -> None:
     page, errors = open_page(browser, 390, 844)
     submit(page, "3x", "x + 7")
     page.wait_for_selector(".feedback.bad")
+    assert not page.query_selector(".hintbox")
     submit(page, "3x", "x + 9")
     page.wait_for_selector(".feedback.bad")
     assert "legal from here" in page.inner_text(".hintbox")

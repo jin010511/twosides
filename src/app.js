@@ -20,6 +20,7 @@
     feedback: null,
     lastInput: null,
     broken: 0,
+    streak: 0,            /* refusals since the last accepted step */
     mistakes: {},         /* misconception id -> count */
     moveNames: {},        /* move label -> count */
     showHint: false,
@@ -170,9 +171,7 @@
         (S.hintLevel === 0 ? "Hint" : S.hintLevel === 1 ? "Another hint" : "Hide hints") + "</button>" +
       (S.steps.length ? '<button type="button" data-act="undo">Undo last step</button>' : "") +
       '<button type="button" data-act="reset">Start again</button></div>' +
-      "</form>" +
-      hintHtml() +
-      feedbackHtml();
+      "</form>" + feedbackHtml() + hintHtml();
   }
 
   function hintHtml() {
@@ -270,7 +269,7 @@
       window.localStorage.setItem("twosides.v2", JSON.stringify({
         seed: S.seed, item: S.item, equation: S.equation, display: S.display, steps: S.steps,
         phase: S.phase, pending: S.pending, terminal: S.terminal,
-        broken: S.broken, mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
+        broken: S.broken, streak: S.streak, mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
       }));
     } catch (e) {}
   }
@@ -294,6 +293,7 @@
       S.pending = s.pending || null;
       S.terminal = s.terminal || null;
       S.broken = s.broken || 0;
+      S.streak = s.streak || 0;
       S.mistakes = s.mistakes || {};
       S.moveNames = s.moveNames || {};
       S.hintLevel = s.hintLevel || 0;
@@ -339,6 +339,7 @@
       var id = res.kind === "broken" ? res.diagnosis.id : res.kind;
       S.mistakes[id] = (S.mistakes[id] || 0) + 1;
       if (res.kind === "broken") S.broken += 1;
+      if (res.kind !== "parse" && res.kind !== "same") S.streak += 1;
       S.feedback = {
         ok: false,
         title: res.kind === "broken" ? res.diagnosis.title
@@ -349,7 +350,7 @@
         diff: res.diff || null,
         advice: MISTAKE_ADVICE[id] || null
       };
-      if (S.broken >= 2 && !S.hintLevel) S.hintLevel = 2;
+      if (S.streak >= 2 && !S.hintLevel) S.hintLevel = 2;
       persist();
       render();
       return;
@@ -369,6 +370,7 @@
     var idx = S.pending.choices.indexOf(choice);
     if (choice === S.pending.label) {
       S.steps.push({ equation: S.pending.equation, move: S.pending.label });
+      S.streak = 0;
       S.moveNames[S.pending.label] = (S.moveNames[S.pending.label] || 0) + 1;
       S.equation = S.pending.equation;
       S.display = S.pending.equation;
