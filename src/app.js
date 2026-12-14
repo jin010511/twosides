@@ -314,6 +314,8 @@
     S.feedback = null;
     S.lastInput = null;
     S.hintLevel = 0;
+    S.broken = 0;
+    S.streak = 0;
     S.report = false;
     persist();
     render();
