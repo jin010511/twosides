@@ -1,45 +1,930 @@
 {
-  "legal_steps": {
-    "total": 15,
-    "refused": 0
-  },
-  "illegal_steps": {
-    "total": 24,
-    "refused": 24
-  },
-  "detection_rate": 1.0,
-  "false_alarm_rate": 0.0,
-  "by_model": {
-    "correct_step": {
-      "total": 12,
-      "refused": 0,
-      "illegal": false
+  "development": {
+    "corpus": {
+      "legal": 18,
+      "illegal": 27,
+      "total": 45
     },
-    "legal_alternative": {
-      "total": 3,
-      "refused": 0,
-      "illegal": false
+    "checkers": {
+      "A_final_answer_only": {
+        "illegal_caught": 0,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 0
+      },
+      "B_equation_only": {
+        "illegal_caught": 22,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 0
+      },
+      "C_two_sides": {
+        "illegal_caught": 27,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 27
+      }
     },
-    "one_side_only": {
-      "total": 7,
-      "refused": 7,
-      "illegal": true
+    "by_mistake": {
+      "one_side": {
+        "n": 7,
+        "caught": 7,
+        "named": 7,
+        "meaning": "only one side changed"
+      },
+      "sign_transfer": {
+        "n": 4,
+        "caught": 4,
+        "named": 4,
+        "meaning": "sign moved without changing"
+      },
+      "partial_bracket": {
+        "n": 5,
+        "caught": 5,
+        "named": 5,
+        "meaning": "only the x term in the bracket"
+      },
+      "x_one_side": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "x term changed on one side only"
+      },
+      "different_amount": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "both sides changed, different amounts"
+      },
+      "answer": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "wrote the answer instead of a step"
+      },
+      "many": {
+        "n": 2,
+        "caught": 2,
+        "named": 2,
+        "meaning": "two moves in one line"
+      }
     },
-    "arith_slip": {
-      "total": 12,
-      "refused": 12,
-      "illegal": true
+    "misnamed": [],
+    "note": "Hand-written corpus. Measures the checker's decisions on lines a teacher would grade the same way. It says nothing about learning gains.",
+    "rates": {
+      "A_illegal_caught": 0.0,
+      "B_illegal_caught": 0.815,
+      "C_illegal_caught": 1.0,
+      "C_legal_accepted": 1.0,
+      "C_named_exactly": 1.0
     },
-    "guess_answer": {
-      "total": 5,
-      "refused": 5,
-      "illegal": true
-    }
+    "label_counts": {
+      "legal": 18,
+      "one_side": 7,
+      "sign_transfer": 4,
+      "partial_bracket": 5,
+      "x_one_side": 3,
+      "different_amount": 3,
+      "answer": 3,
+      "many": 2
+    },
+    "rows": [
+      {
+        "id": "L01",
+        "prev": "3x - 5 = x + 7",
+        "next": "3x = x + 12",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "add 5 to both sides"
+      },
+      {
+        "id": "L02",
+        "prev": "3x = x + 12",
+        "next": "2x = 12",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract x from both sides"
+      },
+      {
+        "id": "L03",
+        "prev": "2x = 12",
+        "next": "x = 6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "divide both sides by 2"
+      },
+      {
+        "id": "L04",
+        "prev": "2(x + 3) = 14",
+        "next": "2x + 6 = 14",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "rewrite one side without changing its value"
+      },
+      {
+        "id": "L05",
+        "prev": "5 - 2x = 11",
+        "next": "-2x = 6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 5 from both sides"
+      },
+      {
+        "id": "L06",
+        "prev": "-2x = 6",
+        "next": "x = -3",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "divide both sides by -2"
+      },
+      {
+        "id": "L07",
+        "prev": "x/3 + 4 = 9",
+        "next": "x/3 = 5",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 4 from both sides"
+      },
+      {
+        "id": "L08",
+        "prev": "x/3 = 5",
+        "next": "x = 15",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 3"
+      },
+      {
+        "id": "L09",
+        "prev": "4x + 3 = 3x + 8",
+        "next": "x + 3 = 8",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 3x from both sides"
+      },
+      {
+        "id": "L10",
+        "prev": "2x = 12",
+        "next": "12 = 2x",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "swap the two sides"
+      },
+      {
+        "id": "L11",
+        "prev": "2x = 12",
+        "next": "4x = 24",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 2"
+      },
+      {
+        "id": "L12",
+        "prev": "3x = x + 12",
+        "next": "3x - x = 12",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract x from both sides"
+      },
+      {
+        "id": "L13",
+        "prev": "5 - 2x = 11",
+        "next": "-2x + 5 = 11",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "rewrite one side without changing its value"
+      },
+      {
+        "id": "L14",
+        "prev": "x/2 = 3",
+        "next": "x = 6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 2"
+      },
+      {
+        "id": "L15",
+        "prev": "6x = 18",
+        "next": "2x = 6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "divide both sides by 3"
+      },
+      {
+        "id": "L16",
+        "prev": "2(x - 1) = 8",
+        "next": "2x - 2 = 8",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "rewrite one side without changing its value"
+      },
+      {
+        "id": "L17",
+        "prev": "x + 7 = 3x - 1",
+        "next": "7 = 2x - 1",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract x from both sides"
+      },
+      {
+        "id": "L18",
+        "prev": "3 = x/4",
+        "next": "12 = x",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 4"
+      },
+      {
+        "id": "I01",
+        "prev": "3x - 5 = x + 7",
+        "next": "3x = x + 7",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I02",
+        "prev": "2x = 12",
+        "next": "2x = 13",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I03",
+        "prev": "4x + 3 = 3x + 8",
+        "next": "4x = 3x + 8",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I04",
+        "prev": "x/3 + 4 = 9",
+        "next": "x/3 = 9",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I05",
+        "prev": "3x - 5 = x + 7",
+        "next": "3x = x + 2",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "I06",
+        "prev": "2x + 3 = 9",
+        "next": "2x = 9 + 3",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "I07",
+        "prev": "5 - 2x = 11",
+        "next": "-2x = 16",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "I08",
+        "prev": "x/3 + 4 = 9",
+        "next": "x/3 = 9 + 4",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "I09",
+        "prev": "2(x + 3) = 14",
+        "next": "2x + 3 = 14",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "I10",
+        "prev": "3(x - 2) = 9",
+        "next": "3x - 2 = 9",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "I11",
+        "prev": "-(x - 4) = 10",
+        "next": "-x - 4 = 10",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "I12",
+        "prev": "4(x + 2) = 20",
+        "next": "4x + 2 = 20",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "I13",
+        "prev": "5(2x - 1) = 45",
+        "next": "10x - 1 = 45",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "I14",
+        "prev": "2x + 1 = x + 4",
+        "next": "3x + 2 = x + 5",
+        "truth": "x_one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "x_one_side",
+        "C_move": null
+      },
+      {
+        "id": "I15",
+        "prev": "5 - 2x = 11",
+        "next": "5 - 4x = 13",
+        "truth": "x_one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "x_one_side",
+        "C_move": null
+      },
+      {
+        "id": "I16",
+        "prev": "x/3 + 4 = 9",
+        "next": "x + 4 = 27",
+        "truth": "x_one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "x_one_side",
+        "C_move": null
+      },
+      {
+        "id": "I17",
+        "prev": "2x = 12",
+        "next": "2x + 2 = 13",
+        "truth": "different_amount",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "different_amount",
+        "C_move": null
+      },
+      {
+        "id": "I18",
+        "prev": "x + 5 = 9",
+        "next": "x = 9 - 3",
+        "truth": "different_amount",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "different_amount",
+        "C_move": null
+      },
+      {
+        "id": "I19",
+        "prev": "3x = 9",
+        "next": "3x + 1 = 9 + 2",
+        "truth": "different_amount",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "different_amount",
+        "C_move": null
+      },
+      {
+        "id": "I20",
+        "prev": "3x - 5 = x + 7",
+        "next": "x = 6",
+        "truth": "answer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "answer",
+        "C_move": null
+      },
+      {
+        "id": "I21",
+        "prev": "2(x + 3) = 14",
+        "next": "x = 4",
+        "truth": "answer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "answer",
+        "C_move": null
+      },
+      {
+        "id": "I22",
+        "prev": "x/3 + 4 = 9",
+        "next": "x = 15",
+        "truth": "answer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "answer",
+        "C_move": null
+      },
+      {
+        "id": "I23",
+        "prev": "3x - 5 = x + 7",
+        "next": "2x = 12",
+        "truth": "many",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "many",
+        "C_move": null
+      },
+      {
+        "id": "I24",
+        "prev": "5 - 2x = 11",
+        "next": "-x = 3",
+        "truth": "many",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "many",
+        "C_move": null
+      },
+      {
+        "id": "I25",
+        "prev": "2x = 12",
+        "next": "3x = 12",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I26",
+        "prev": "3x = x + 12",
+        "next": "3x = 12",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "I27",
+        "prev": "x + 2 = 5",
+        "next": "x + 2 = 6",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      }
+    ],
+    "set": "development"
   },
-  "name_channel": {
-    "legal_alternative_steps_tested": 12,
-    "steps_where_the_name_changed": 12,
-    "steps_with_four_options_and_one_correct_name": 12
-  },
-  "note": "Synthetic learners. Measures the checker's logic, not learning gains."
+  "held_out": {
+    "corpus": {
+      "legal": 10,
+      "illegal": 13,
+      "total": 23
+    },
+    "checkers": {
+      "A_final_answer_only": {
+        "illegal_caught": 0,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 0
+      },
+      "B_equation_only": {
+        "illegal_caught": 11,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 0
+      },
+      "C_two_sides": {
+        "illegal_caught": 13,
+        "legal_wrongly_refused": 0,
+        "named_the_mistake": 13
+      }
+    },
+    "by_mistake": {
+      "sign_transfer": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "sign moved without changing"
+      },
+      "partial_bracket": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "only the x term in the bracket"
+      },
+      "one_side": {
+        "n": 3,
+        "caught": 3,
+        "named": 3,
+        "meaning": "only one side changed"
+      },
+      "answer": {
+        "n": 1,
+        "caught": 1,
+        "named": 1,
+        "meaning": "wrote the answer instead of a step"
+      },
+      "many": {
+        "n": 1,
+        "caught": 1,
+        "named": 1,
+        "meaning": "two moves in one line"
+      },
+      "x_one_side": {
+        "n": 1,
+        "caught": 1,
+        "named": 1,
+        "meaning": "x term changed on one side only"
+      },
+      "different_amount": {
+        "n": 1,
+        "caught": 1,
+        "named": 1,
+        "meaning": "both sides changed, different amounts"
+      }
+    },
+    "misnamed": [],
+    "note": "Hand-written corpus. Measures the checker's decisions on lines a teacher would grade the same way. It says nothing about learning gains.",
+    "rates": {
+      "A_illegal_caught": 0.0,
+      "B_illegal_caught": 0.846,
+      "C_illegal_caught": 1.0,
+      "C_legal_accepted": 1.0,
+      "C_named_exactly": 1.0
+    },
+    "label_counts": {
+      "legal": 10,
+      "sign_transfer": 3,
+      "partial_bracket": 3,
+      "one_side": 3,
+      "answer": 1,
+      "many": 1,
+      "x_one_side": 1,
+      "different_amount": 1
+    },
+    "rows": [
+      {
+        "id": "H-L01",
+        "prev": "x/2 - 1 = 4",
+        "next": "x/2 = 5",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "add 1 to both sides"
+      },
+      {
+        "id": "H-L02",
+        "prev": "x/2 = 5",
+        "next": "x = 10",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 2"
+      },
+      {
+        "id": "H-L03",
+        "prev": "3(x + 1) = 2x + 5",
+        "next": "3x + 3 = 2x + 5",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "rewrite one side without changing its value"
+      },
+      {
+        "id": "H-L04",
+        "prev": "3x + 3 = 2x + 5",
+        "next": "x + 3 = 5",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 2x from both sides"
+      },
+      {
+        "id": "H-L05",
+        "prev": "7 - 3x = 1",
+        "next": "-3x = -6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 7 from both sides"
+      },
+      {
+        "id": "H-L06",
+        "prev": "-3x = -6",
+        "next": "x = 2",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "divide both sides by -3"
+      },
+      {
+        "id": "H-L07",
+        "prev": "0.5x = 3",
+        "next": "x = 6",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "multiply both sides by 2"
+      },
+      {
+        "id": "H-L08",
+        "prev": "2x + 5 = 11",
+        "next": "11 = 2x + 5",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "swap the two sides"
+      },
+      {
+        "id": "H-L09",
+        "prev": "x/4 + 1 = 3",
+        "next": "x/4 = 2",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 1 from both sides"
+      },
+      {
+        "id": "H-L10",
+        "prev": "6x - 2 = 4x + 8",
+        "next": "2x - 2 = 8",
+        "truth": "legal",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "accepted",
+        "C_name": "legal",
+        "C_move": "subtract 4x from both sides"
+      },
+      {
+        "id": "H-I01",
+        "prev": "2x + 5 = 11",
+        "next": "2x = 11 + 5",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "H-I02",
+        "prev": "7 - 3x = 1",
+        "next": "-3x = 8",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "H-I03",
+        "prev": "3x + 1 = 7",
+        "next": "3x = 7 + 1",
+        "truth": "sign_transfer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "sign_transfer",
+        "C_move": null
+      },
+      {
+        "id": "H-I04",
+        "prev": "3(x + 1) = 2x + 5",
+        "next": "3x + 1 = 2x + 5",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "H-I05",
+        "prev": "2(3x - 1) = 10",
+        "next": "6x - 1 = 10",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "H-I06",
+        "prev": "3(2x + 1) = 21",
+        "next": "6x + 1 = 21",
+        "truth": "partial_bracket",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "partial_bracket",
+        "C_move": null
+      },
+      {
+        "id": "H-I07",
+        "prev": "6x - 2 = 4x + 8",
+        "next": "6x = 4x + 8",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "H-I08",
+        "prev": "x/4 + 1 = 3",
+        "next": "x/4 = 3",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "H-I09",
+        "prev": "5x = 20",
+        "next": "5x = 25",
+        "truth": "one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "one_side",
+        "C_move": null
+      },
+      {
+        "id": "H-I10",
+        "prev": "2x + 5 = 11",
+        "next": "x = 3",
+        "truth": "answer",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "answer",
+        "C_move": null
+      },
+      {
+        "id": "H-I11",
+        "prev": "6x - 2 = 4x + 8",
+        "next": "2x = 10",
+        "truth": "many",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "accepted",
+        "C_two_sides": "refused",
+        "C_name": "many",
+        "C_move": null
+      },
+      {
+        "id": "H-I12",
+        "prev": "x/4 + 1 = 3",
+        "next": "x + 1 = 12",
+        "truth": "x_one_side",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "x_one_side",
+        "C_move": null
+      },
+      {
+        "id": "H-I13",
+        "prev": "x + 4 = 10",
+        "next": "x = 10 - 2",
+        "truth": "different_amount",
+        "A_final_answer_only": "accepted",
+        "B_equation_only": "refused",
+        "C_two_sides": "refused",
+        "C_name": "different_amount",
+        "C_move": null
+      }
+    ],
+    "set": "held-out"
+  }
 }
