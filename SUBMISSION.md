@@ -76,8 +76,8 @@ leaves the browser.
 - **One file, no network.** The build inlines everything into one HTML document, fails on a
   placeholder left behind, fails on any external reference, and fails above its byte budget. The page
   makes zero requests after it opens; progress lives in `localStorage`.
-- **35 automated tests**: 22 for the core and the build, 13 in a real Chromium at 320, 390, 768, 1024
-  and 1440 px covering overflow, keyboard-only operation, the diagnosis on screen, the hint, the
+- **36 automated tests**: 22 for the core and the build, 14 in a real Chromium from 320 to
+  1440 px covering overflow, keyboard-only operation, the diagnosis on screen, the hint, the
   report, the reload and the zero-request rule.
 
 ### Challenges we ran into
@@ -158,5 +158,5 @@ number in this story comes from the scripts and tests in the repository, and can
 |---|---|
 | Clarity of educational problem (30%) | "Inspiration" above; the first screen states the problem and the three-step loop |
 | Creativity / originality (25%) | Grading the move *and* demanding its name; seven named diagnoses; a hint computed from the same rules |
-| Quality of solution (25%) | Live app, 35 tests, browser checks at five widths, generated deck, offline single file, teacher report |
+| Quality of solution (25%) | Live app, 36 tests, browser checks at seven widths, generated deck, offline single file, teacher report |
 | Depth of evaluation and planning (20%) | `docs/EVALUATION.md`: 68 labelled steps, three checkers, held-out set, stated limits, next steps |

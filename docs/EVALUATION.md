@@ -5,7 +5,7 @@ Two experiments. Both are reproducible from this folder:
 ```bash
 python3 study/evaluate.py     # labelled corpus, three checkers side by side
 python3 study/simulate.py     # scripted error models over the five starter equations
-python3 -m pytest tests -q    # 35 tests: core, build, browser
+python3 -m pytest tests -q    # 36 tests: core, build, browser
 ```
 
 ## 1. Labelled corpus
@@ -90,7 +90,7 @@ four options with exactly one true name, and every alternative phrasing of a ste
 
 ## 3. Browser checks
 
-`tests/test_ui.py` — 13 checks in a real Chromium at 320, 390, 768, 1024 and 1440 px:
+`tests/test_ui.py` — 14 checks in a real Chromium at 320, 360, 390, 768, 910, 1024 and 1440 px:
 
 * no horizontal overflow at any of those widths, and the equation, both inputs and the check
   button are inside the first screen;

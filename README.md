@@ -84,7 +84,7 @@ the moment it goes wrong.
 The equation-only checker is correct and still lets five illegal lines through: they keep the same
 solution, so nothing but the one-move rule and the name question can catch them.
 
-Plus: 35 automated tests (22 core/build, 13 in a real browser at 320–1440 px), and zero network
+Plus: 36 automated tests (22 core/build, 14 in a real browser at 320–1440 px), and zero network
 requests after the page opens.
 
 ## What this is not
@@ -98,7 +98,7 @@ There is no teacher account and no class dashboard: the report is a text the lea
 
 ```bash
 python3 -m http.server 8080 -d dist     # http://localhost:8080
-python3 -m pytest tests -q              # 35 tests (browser tests need Playwright)
+python3 -m pytest tests -q              # 36 tests (browser tests need Playwright)
 python3 study/evaluate.py               # corpus evaluation
 python3 study/simulate.py               # scripted error models
 python3 build.py                        # rebuild dist/twosides.html from src/
