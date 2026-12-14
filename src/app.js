@@ -20,6 +20,8 @@
     feedback: null,
     lastInput: null,
     broken: 0,
+    legalTotal: 0,       /* session totals, shown in the Session card */
+    refusedTotal: 0,
     streak: 0,            /* refusals since the last accepted step */
     mistakes: {},         /* misconception id -> count */
     moveNames: {},        /* move label -> count */
@@ -103,9 +105,8 @@
 
   function summaryHtml() {
     var keys = Object.keys(S.mistakes);
-    var legal = S.steps.length;
-    var out = '<dl class="tally"><div><dt>legal steps</dt><dd>' + legal + "</dd></div>" +
-      "<div><dt>steps refused</dt><dd>" + S.broken + "</dd></div></dl>";
+    var out = '<dl class="tally"><div><dt>legal steps</dt><dd>' + S.legalTotal + "</dd></div>" +
+      "<div><dt>steps refused</dt><dd>" + S.refusedTotal + "</dd></div></dl>";
     if (keys.length) {
       out += '<h3>What the checker saw</h3><ul class="mistakes">';
       for (var i = 0; i < keys.length; i++) {
@@ -269,7 +270,8 @@
       window.localStorage.setItem("twosides.v2", JSON.stringify({
         seed: S.seed, item: S.item, equation: S.equation, display: S.display, steps: S.steps,
         phase: S.phase, pending: S.pending, terminal: S.terminal,
-        broken: S.broken, streak: S.streak, mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
+        broken: S.broken, streak: S.streak, legalTotal: S.legalTotal, refusedTotal: S.refusedTotal,
+        mistakes: S.mistakes, moveNames: S.moveNames, hintLevel: S.hintLevel
       }));
     } catch (e) {}
   }
@@ -294,6 +296,8 @@
       S.terminal = s.terminal || null;
       S.broken = s.broken || 0;
       S.streak = s.streak || 0;
+      S.legalTotal = s.legalTotal || 0;
+      S.refusedTotal = s.refusedTotal || 0;
       S.mistakes = s.mistakes || {};
       S.moveNames = s.moveNames || {};
       S.hintLevel = s.hintLevel || 0;
@@ -341,7 +345,7 @@
       var id = res.kind === "broken" ? res.diagnosis.id : res.kind;
       S.mistakes[id] = (S.mistakes[id] || 0) + 1;
       if (res.kind === "broken") S.broken += 1;
-      if (res.kind !== "parse" && res.kind !== "same") S.streak += 1;
+      if (res.kind !== "parse" && res.kind !== "same") { S.streak += 1; S.refusedTotal += 1; }
       S.feedback = {
         ok: false,
         title: res.kind === "broken" ? res.diagnosis.title
@@ -373,6 +377,7 @@
     if (choice === S.pending.label) {
       S.steps.push({ equation: S.pending.equation, move: S.pending.label });
       S.streak = 0;
+      S.legalTotal += 1;
       S.moveNames[S.pending.label] = (S.moveNames[S.pending.label] || 0) + 1;
       S.equation = S.pending.equation;
       S.display = S.pending.equation;
